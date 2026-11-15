@@ -1,19 +1,13 @@
-# Causeway Weekly, issue 7, Monday 9 November 2026
+# Causeway Weekly, issue 8, Sunday 15 November 2026
 
 **Worst day in the next fortnight: Fri 20 Nov.** **Mon 16 Nov: More cross-border taxis, two more booking apps.**
 
-Read online: https://causeway-weekly.vercel.app/issues/2026-11-09
+Read online: https://causeway-weekly.vercel.app/issues/2026-11-15
 
-## Jam forecast, Tue 10 Nov to Mon 23 Nov
+## Jam forecast, Mon 16 Nov to Sun 29 Nov
 
 | Date | What is on | To JB | To SG |
 |---|---|---|---|
-| Tue 10 Nov | Johor school holidays end | Low | Medium |
-| Wed 11 Nov | Normal working day | Low | Low |
-| Thu 12 Nov | Normal working day | Low | Low |
-| Fri 13 Nov | Friday evening exodus | Medium | Low |
-| Sat 14 Nov | Saturday morning crowd | Medium | Low |
-| Sun 15 Nov | Sunday evening return | Low | Medium |
 | Mon 16 Nov | Normal working day | Low | Low |
 | Tue 17 Nov | Normal working day | Low | Low |
 | Wed 18 Nov | Normal working day | Low | Low |
@@ -22,6 +16,12 @@ Read online: https://causeway-weekly.vercel.app/issues/2026-11-09
 | Sat 21 Nov | Saturday morning crowd; Singapore school holidays begin | High | Low |
 | Sun 22 Nov | Sunday evening return; Singapore school holidays | Low | High |
 | Mon 23 Nov | Singapore school holidays | Low | Low |
+| Tue 24 Nov | Singapore school holidays | Low | Low |
+| Wed 25 Nov | Singapore school holidays | Low | Low |
+| Thu 26 Nov | Singapore school holidays | Low | Low |
+| Fri 27 Nov | Friday evening exodus; Singapore school holidays | High | Low |
+| Sat 28 Nov | Saturday morning crowd; Singapore school holidays | High | Low |
+| Sun 29 Nov | Sunday evening return; Singapore school holidays | Low | High |
 
 ## The next big jams after that
 
@@ -55,26 +55,26 @@ Standing rules:
 
 ## The ringgit this week
 
-S$1 = RM3.1672 on 2026-11-06, 0.5% weaker against the ringgit than a week ago. 30-day range RM3.1672 to RM3.1964.
+S$1 = RM3.1733 on 2026-11-13, 0.2% stronger against the ringgit than a week ago. 30-day range RM3.1672 to RM3.1964.
 
 ## The checkpoints at build time
 
-![Woodlands Causeway, towards Johor](https://causeway-weekly.vercel.app/issues/2026-11-09/cam-2701.jpg)
+![Woodlands Causeway, towards Johor](https://causeway-weekly.vercel.app/issues/2026-11-15/cam-2701.jpg)
 *Woodlands Causeway, towards Johor*
 
-![Woodlands Checkpoint, towards BKE](https://causeway-weekly.vercel.app/issues/2026-11-09/cam-2702.jpg)
+![Woodlands Checkpoint, towards BKE](https://causeway-weekly.vercel.app/issues/2026-11-15/cam-2702.jpg)
 *Woodlands Checkpoint, towards BKE*
 
-![Woodlands Flyover, towards the checkpoint](https://causeway-weekly.vercel.app/issues/2026-11-09/cam-2704.jpg)
+![Woodlands Flyover, towards the checkpoint](https://causeway-weekly.vercel.app/issues/2026-11-15/cam-2704.jpg)
 *Woodlands Flyover, towards the checkpoint*
 
-![Second Link at Tuas](https://causeway-weekly.vercel.app/issues/2026-11-09/cam-4703.jpg)
+![Second Link at Tuas](https://causeway-weekly.vercel.app/issues/2026-11-15/cam-4703.jpg)
 *Second Link at Tuas*
 
-![Tuas Checkpoint](https://causeway-weekly.vercel.app/issues/2026-11-09/cam-4713.jpg)
+![Tuas Checkpoint](https://causeway-weekly.vercel.app/issues/2026-11-15/cam-4713.jpg)
 *Tuas Checkpoint*
 
-![AYE after Tuas West Road, towards the checkpoint](https://causeway-weekly.vercel.app/issues/2026-11-09/cam-4712.jpg)
+![AYE after Tuas West Road, towards the checkpoint](https://causeway-weekly.vercel.app/issues/2026-11-15/cam-4712.jpg)
 *AYE after Tuas West Road, towards the checkpoint*
 
 ## Sponsor

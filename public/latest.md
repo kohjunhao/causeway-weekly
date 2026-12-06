@@ -1,20 +1,13 @@
-# Causeway Weekly, issue 10, Sunday 29 November 2026
+# Causeway Weekly, issue 11, Sunday 6 December 2026
 
-**Worst day in the next fortnight: Sun 6 Dec.** **Sun 20 Dec: Jalan Jim Quee beside the JB checkpoint closes to private cars.**
+**Worst day in the next fortnight: Fri 11 Dec.** **Sun 20 Dec: Jalan Jim Quee beside the JB checkpoint closes to private cars.**
 
-Read online: https://causeway-weekly.vercel.app/issues/2026-11-29
+Read online: https://causeway-weekly.vercel.app/issues/2026-12-06
 
-## Jam forecast, Mon 30 Nov to Sun 13 Dec
+## Jam forecast, Mon 7 Dec to Sun 20 Dec
 
 | Date | What is on | To JB | To SG |
 |---|---|---|---|
-| Mon 30 Nov | Singapore school holidays | Low | Low |
-| Tue 1 Dec | Singapore school holidays | Low | Low |
-| Wed 2 Dec | Singapore school holidays | Low | Low |
-| Thu 3 Dec | Singapore school holidays | Low | Low |
-| Fri 4 Dec | Friday evening exodus; Singapore school holidays; Johor school holidays begin | High | Low |
-| Sat 5 Dec | Saturday morning crowd; Singapore school holidays; Johor school holidays begin | High | Low |
-| Sun 6 Dec | Sunday evening return; Singapore school holidays; Johor school holidays | Medium | High |
 | Mon 7 Dec | Singapore school holidays; Johor school holidays | Medium | Medium |
 | Tue 8 Dec | Singapore school holidays; Johor school holidays | Medium | Medium |
 | Wed 9 Dec | Singapore school holidays; Johor school holidays | Medium | Medium |
@@ -22,6 +15,13 @@ Read online: https://causeway-weekly.vercel.app/issues/2026-11-29
 | Fri 11 Dec | Friday evening exodus; Singapore school holidays; Johor school holidays | High | Medium |
 | Sat 12 Dec | Saturday morning crowd; Singapore school holidays; Johor school holidays | High | Medium |
 | Sun 13 Dec | Sunday evening return; Singapore school holidays; Johor school holidays | Medium | High |
+| Mon 14 Dec | Singapore school holidays; Johor school holidays | Medium | Medium |
+| Tue 15 Dec | Singapore school holidays; Johor school holidays | Medium | Medium |
+| Wed 16 Dec | Singapore school holidays; Johor school holidays | Medium | Medium |
+| Thu 17 Dec | Singapore school holidays; Johor school holidays | Medium | Medium |
+| Fri 18 Dec | Friday evening exodus; Singapore school holidays; Johor school holidays | High | Medium |
+| Sat 19 Dec | Saturday morning crowd; Singapore school holidays; Johor school holidays | High | Medium |
+| Sun 20 Dec | Sunday evening return; Singapore school holidays; Johor school holidays | Medium | High |
 
 ## The next big jams after that
 
@@ -55,26 +55,26 @@ Standing rules:
 
 ## The ringgit this week
 
-S$1 = RM3.1963 on 2026-11-27, 0.1% stronger against the ringgit than a week ago. 30-day range RM3.1672 to RM3.1963.
+S$1 = RM3.2306 on 2026-12-04, 1.1% stronger against the ringgit than a week ago. 30-day range RM3.1672 to RM3.2306.
 
 ## The checkpoints at build time
 
-![Woodlands Causeway, towards Johor](https://causeway-weekly.vercel.app/issues/2026-11-29/cam-2701.jpg)
+![Woodlands Causeway, towards Johor](https://causeway-weekly.vercel.app/issues/2026-12-06/cam-2701.jpg)
 *Woodlands Causeway, towards Johor*
 
-![Woodlands Checkpoint, towards BKE](https://causeway-weekly.vercel.app/issues/2026-11-29/cam-2702.jpg)
+![Woodlands Checkpoint, towards BKE](https://causeway-weekly.vercel.app/issues/2026-12-06/cam-2702.jpg)
 *Woodlands Checkpoint, towards BKE*
 
-![Woodlands Flyover, towards the checkpoint](https://causeway-weekly.vercel.app/issues/2026-11-29/cam-2704.jpg)
+![Woodlands Flyover, towards the checkpoint](https://causeway-weekly.vercel.app/issues/2026-12-06/cam-2704.jpg)
 *Woodlands Flyover, towards the checkpoint*
 
-![Second Link at Tuas](https://causeway-weekly.vercel.app/issues/2026-11-29/cam-4703.jpg)
+![Second Link at Tuas](https://causeway-weekly.vercel.app/issues/2026-12-06/cam-4703.jpg)
 *Second Link at Tuas*
 
-![Tuas Checkpoint](https://causeway-weekly.vercel.app/issues/2026-11-29/cam-4713.jpg)
+![Tuas Checkpoint](https://causeway-weekly.vercel.app/issues/2026-12-06/cam-4713.jpg)
 *Tuas Checkpoint*
 
-![AYE after Tuas West Road, towards the checkpoint](https://causeway-weekly.vercel.app/issues/2026-11-29/cam-4712.jpg)
+![AYE after Tuas West Road, towards the checkpoint](https://causeway-weekly.vercel.app/issues/2026-12-06/cam-4712.jpg)
 *AYE after Tuas West Road, towards the checkpoint*
 
 ## Sponsor

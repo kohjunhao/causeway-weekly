@@ -1,20 +1,13 @@
-# Causeway Weekly, issue 11, Sunday 6 December 2026
+# Causeway Weekly, issue 12, Sunday 13 December 2026
 
-**Worst day in the next fortnight: Fri 11 Dec.** **Sun 20 Dec: Jalan Jim Quee beside the JB checkpoint closes to private cars.**
+**Worst day in the next fortnight: Fri 25 Dec.** **Sun 20 Dec: Jalan Jim Quee beside the JB checkpoint closes to private cars.**
 
-Read online: https://causeway-weekly.vercel.app/issues/2026-12-06
+Read online: https://causeway-weekly.vercel.app/issues/2026-12-13
 
-## Jam forecast, Mon 7 Dec to Sun 20 Dec
+## Jam forecast, Mon 14 Dec to Sun 27 Dec
 
 | Date | What is on | To JB | To SG |
 |---|---|---|---|
-| Mon 7 Dec | Singapore school holidays; Johor school holidays | Medium | Medium |
-| Tue 8 Dec | Singapore school holidays; Johor school holidays | Medium | Medium |
-| Wed 9 Dec | Singapore school holidays; Johor school holidays | Medium | Medium |
-| Thu 10 Dec | Singapore school holidays; Johor school holidays | Medium | Medium |
-| Fri 11 Dec | Friday evening exodus; Singapore school holidays; Johor school holidays | High | Medium |
-| Sat 12 Dec | Saturday morning crowd; Singapore school holidays; Johor school holidays | High | Medium |
-| Sun 13 Dec | Sunday evening return; Singapore school holidays; Johor school holidays | Medium | High |
 | Mon 14 Dec | Singapore school holidays; Johor school holidays | Medium | Medium |
 | Tue 15 Dec | Singapore school holidays; Johor school holidays | Medium | Medium |
 | Wed 16 Dec | Singapore school holidays; Johor school holidays | Medium | Medium |
@@ -22,17 +15,24 @@ Read online: https://causeway-weekly.vercel.app/issues/2026-12-06
 | Fri 18 Dec | Friday evening exodus; Singapore school holidays; Johor school holidays | High | Medium |
 | Sat 19 Dec | Saturday morning crowd; Singapore school holidays; Johor school holidays | High | Medium |
 | Sun 20 Dec | Sunday evening return; Singapore school holidays; Johor school holidays | Medium | High |
+| Mon 21 Dec | Singapore school holidays; Johor school holidays | Medium | Medium |
+| Tue 22 Dec | Singapore school holidays; Johor school holidays | Medium | Medium |
+| Wed 23 Dec | Singapore school holidays; Johor school holidays | Medium | Medium |
+| Thu 24 Dec | eve of Christmas Day in Singapore; eve of Christmas Day in Johor; Singapore school holidays; Johor school holidays | High | Medium |
+| Fri 25 Dec | Friday evening exodus; Christmas Day in Singapore; Christmas Day in Johor; Singapore school holidays; Johor school holidays | High | High |
+| Sat 26 Dec | Saturday morning crowd; Singapore school holidays; Johor school holidays | High | Medium |
+| Sun 27 Dec | Sunday evening return; Singapore school holidays; Johor school holidays | Medium | High |
 
 ## The next big jams after that
 
-- **Thu 24 Dec**, to JB: eve of Christmas Day in Singapore; eve of Christmas Day in Johor; Singapore school holidays; Johor school holidays
-- **Fri 25 Dec**, both directions: Friday evening exodus; Christmas Day in Singapore; Christmas Day in Johor; Singapore school holidays; Johor school holidays
 - **Fri 1 Jan**, both directions: Friday evening exodus; New Year’s Day in Singapore; Singapore school holidays; Johor school holidays
 - **Sun 3 Jan**, to SG: Sunday evening return; Singapore school holidays end; Johor school holidays end
 - **Fri 5 Feb**, to JB: Friday evening exodus; eve of Chinese New Year's Day in Singapore; eve of Chinese New Year's Day in Johor; Johor school holidays begin
 - **Sat 6 Feb**, both directions: Saturday morning crowd; eve of Second Day of Chinese New Year in Singapore; Chinese New Year's Day in Singapore; eve of Second Day of Chinese New Year in Johor; Chinese New Year's Day in Johor; Johor school holidays
-- **Sun 7 Feb**, both directions: Sunday evening return; eve of Day off for Chinese New Year in Singapore; Second Day of Chinese New Year in Singapore; eve of Awal Ramadan in Johor; Second Day of Chinese New Year in Johor; Johor school holidays
-- **Mon 8 Feb**, both directions: Day off for Chinese New Year in Singapore; eve of Day off for Chinese New Year in Johor; Awal Ramadan in Johor; Johor school holidays
+- **Sun 7 Feb**, both directions: Sunday evening return; eve of Day off for Second Day of Chinese New Year in Singapore; Second Day of Chinese New Year in Singapore; eve of Awal Ramadan in Johor; Second Day of Chinese New Year in Johor; Johor school holidays
+- **Mon 8 Feb**, both directions: Day off for Second Day of Chinese New Year in Singapore; eve of Day off for Chinese New Year in Johor; Awal Ramadan in Johor; Johor school holidays
+- **Tue 9 Mar**, to JB: eve of Hari Raya Puasa (tentative) in Singapore; eve of Hari Raya Puasa (tentative) in Johor; Johor school holidays
+- **Wed 10 Mar**, both directions: Hari Raya Puasa (tentative) in Singapore; eve of Hari Raya Puasa Holiday Day 2 (tentative) in Johor; Hari Raya Puasa (tentative) in Johor; Johor school holidays
 
 ## Rules that bite
 
@@ -55,26 +55,26 @@ Standing rules:
 
 ## The ringgit this week
 
-S$1 = RM3.2306 on 2026-12-04, 1.1% stronger against the ringgit than a week ago. 30-day range RM3.1672 to RM3.2306.
+S$1 = RM3.2196 on 2026-12-11, 0.3% weaker against the ringgit than a week ago. 30-day range RM3.1733 to RM3.2306.
 
 ## The checkpoints at build time
 
-![Woodlands Causeway, towards Johor](https://causeway-weekly.vercel.app/issues/2026-12-06/cam-2701.jpg)
+![Woodlands Causeway, towards Johor](https://causeway-weekly.vercel.app/issues/2026-12-13/cam-2701.jpg)
 *Woodlands Causeway, towards Johor*
 
-![Woodlands Checkpoint, towards BKE](https://causeway-weekly.vercel.app/issues/2026-12-06/cam-2702.jpg)
+![Woodlands Checkpoint, towards BKE](https://causeway-weekly.vercel.app/issues/2026-12-13/cam-2702.jpg)
 *Woodlands Checkpoint, towards BKE*
 
-![Woodlands Flyover, towards the checkpoint](https://causeway-weekly.vercel.app/issues/2026-12-06/cam-2704.jpg)
+![Woodlands Flyover, towards the checkpoint](https://causeway-weekly.vercel.app/issues/2026-12-13/cam-2704.jpg)
 *Woodlands Flyover, towards the checkpoint*
 
-![Second Link at Tuas](https://causeway-weekly.vercel.app/issues/2026-12-06/cam-4703.jpg)
+![Second Link at Tuas](https://causeway-weekly.vercel.app/issues/2026-12-13/cam-4703.jpg)
 *Second Link at Tuas*
 
-![Tuas Checkpoint](https://causeway-weekly.vercel.app/issues/2026-12-06/cam-4713.jpg)
+![Tuas Checkpoint](https://causeway-weekly.vercel.app/issues/2026-12-13/cam-4713.jpg)
 *Tuas Checkpoint*
 
-![AYE after Tuas West Road, towards the checkpoint](https://causeway-weekly.vercel.app/issues/2026-12-06/cam-4712.jpg)
+![AYE after Tuas West Road, towards the checkpoint](https://causeway-weekly.vercel.app/issues/2026-12-13/cam-4712.jpg)
 *AYE after Tuas West Road, towards the checkpoint*
 
 ## Sponsor

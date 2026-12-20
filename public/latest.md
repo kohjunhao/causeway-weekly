@@ -1,20 +1,13 @@
-# Causeway Weekly, issue 12, Sunday 13 December 2026
+# Causeway Weekly, issue 13, Sunday 20 December 2026
 
 **Worst day in the next fortnight: Fri 25 Dec.** **Sun 20 Dec: Jalan Jim Quee beside the JB checkpoint closes to private cars.**
 
-Read online: https://causeway-weekly.vercel.app/issues/2026-12-13
+Read online: https://causeway-weekly.vercel.app/issues/2026-12-20
 
-## Jam forecast, Mon 14 Dec to Sun 27 Dec
+## Jam forecast, Mon 21 Dec to Sun 3 Jan
 
 | Date | What is on | To JB | To SG |
 |---|---|---|---|
-| Mon 14 Dec | Singapore school holidays; Johor school holidays | Medium | Medium |
-| Tue 15 Dec | Singapore school holidays; Johor school holidays | Medium | Medium |
-| Wed 16 Dec | Singapore school holidays; Johor school holidays | Medium | Medium |
-| Thu 17 Dec | Singapore school holidays; Johor school holidays | Medium | Medium |
-| Fri 18 Dec | Friday evening exodus; Singapore school holidays; Johor school holidays | High | Medium |
-| Sat 19 Dec | Saturday morning crowd; Singapore school holidays; Johor school holidays | High | Medium |
-| Sun 20 Dec | Sunday evening return; Singapore school holidays; Johor school holidays | Medium | High |
 | Mon 21 Dec | Singapore school holidays; Johor school holidays | Medium | Medium |
 | Tue 22 Dec | Singapore school holidays; Johor school holidays | Medium | Medium |
 | Wed 23 Dec | Singapore school holidays; Johor school holidays | Medium | Medium |
@@ -22,17 +15,24 @@ Read online: https://causeway-weekly.vercel.app/issues/2026-12-13
 | Fri 25 Dec | Friday evening exodus; Christmas Day in Singapore; Christmas Day in Johor; Singapore school holidays; Johor school holidays | High | High |
 | Sat 26 Dec | Saturday morning crowd; Singapore school holidays; Johor school holidays | High | Medium |
 | Sun 27 Dec | Sunday evening return; Singapore school holidays; Johor school holidays | Medium | High |
+| Mon 28 Dec | Singapore school holidays; Johor school holidays | Medium | Medium |
+| Tue 29 Dec | Singapore school holidays; Johor school holidays | Medium | Medium |
+| Wed 30 Dec | Singapore school holidays; Johor school holidays | Medium | Medium |
+| Thu 31 Dec | eve of New Year’s Day in Singapore; Singapore school holidays; Johor school holidays | High | Medium |
+| Fri 1 Jan | Friday evening exodus; New Year’s Day in Singapore; Singapore school holidays; Johor school holidays | High | High |
+| Sat 2 Jan | Saturday morning crowd; Singapore school holidays; Johor school holidays | High | Medium |
+| Sun 3 Jan | Sunday evening return; Singapore school holidays end; Johor school holidays end | Low | High |
 
 ## The next big jams after that
 
-- **Fri 1 Jan**, both directions: Friday evening exodus; New Year’s Day in Singapore; Singapore school holidays; Johor school holidays
-- **Sun 3 Jan**, to SG: Sunday evening return; Singapore school holidays end; Johor school holidays end
 - **Fri 5 Feb**, to JB: Friday evening exodus; eve of Chinese New Year's Day in Singapore; eve of Chinese New Year's Day in Johor; Johor school holidays begin
 - **Sat 6 Feb**, both directions: Saturday morning crowd; eve of Second Day of Chinese New Year in Singapore; Chinese New Year's Day in Singapore; eve of Second Day of Chinese New Year in Johor; Chinese New Year's Day in Johor; Johor school holidays
 - **Sun 7 Feb**, both directions: Sunday evening return; eve of Day off for Second Day of Chinese New Year in Singapore; Second Day of Chinese New Year in Singapore; eve of Awal Ramadan in Johor; Second Day of Chinese New Year in Johor; Johor school holidays
 - **Mon 8 Feb**, both directions: Day off for Second Day of Chinese New Year in Singapore; eve of Day off for Chinese New Year in Johor; Awal Ramadan in Johor; Johor school holidays
 - **Tue 9 Mar**, to JB: eve of Hari Raya Puasa (tentative) in Singapore; eve of Hari Raya Puasa (tentative) in Johor; Johor school holidays
 - **Wed 10 Mar**, both directions: Hari Raya Puasa (tentative) in Singapore; eve of Hari Raya Puasa Holiday Day 2 (tentative) in Johor; Hari Raya Puasa (tentative) in Johor; Johor school holidays
+- **Fri 12 Mar**, to JB: Friday evening exodus; Singapore school holidays begin; Johor school holidays
+- **Sat 13 Mar**, to JB: Saturday morning crowd; Singapore school holidays begin; Johor school holidays
 
 ## Rules that bite
 
@@ -40,7 +40,7 @@ Read online: https://causeway-weekly.vercel.app/issues/2026-12-13
 - **Already in force: Motorcycles can use automated car lanes leaving Woodlands.** Since 15 October 2026, motorcyclists and pillion riders leaving Singapore through Woodlands can clear immigration by face recognition at selected departure car lanes. [The Straits Times, 9 Oct 2026](https://www.straitstimes.com/singapore/selected-woodlands-checkpoint-departure-car-lanes-open-to-motorcyclists-pillion-riders-from-oct-15)
 - **Already in force: Unpaid Singapore fines block the VEP and entry.** From 2 November 2026, a foreign-registered car, motorcycle, taxi, bus or goods vehicle with unpaid Singapore traffic, parking or emissions fines cannot apply for or renew its VEP, and ICA will refuse it entry at Woodlands and Tuas. [LTA and MHA joint release, 15 May 2026](https://www.lta.gov.sg/content/ltagov/en/newsroom/2026/5/news-releases/denying-vep-for-foreign-registered-vehicles-with-outstanding-fines.html)
 - **Already in force: More cross-border taxis, two more booking apps.** From 16 November 2026, the cross-border taxi scheme grows from 300 to 500 licensed taxis per country, and CDG Zig and Kumpool join Grab as licensed booking platforms. [CNA, 6 Nov 2026](https://www.channelnewsasia.com/singapore/cross-border-taxi-quota-increase-singapore-malaysia-6529936)
-- **From Sunday 20 December 2026: Jalan Jim Quee beside the JB checkpoint closes to private cars.** Johor's transport councillor says the road beside the Johor Bahru checkpoint will take only buses and taxis from 20 December 2026, with e-hailing pick-ups moved to Jalan Tun Razak. No official notice yet, and the same paper reported 2027 in September, so check before relying on it. [The Straits Times, 8 Oct 2026](https://www.straitstimes.com/asia/se-asia/how-a-one-month-buffer-and-jb-transport-upgrades-will-prepare-commuters-for-the-rts-link)
+- **Already in force: Jalan Jim Quee beside the JB checkpoint closes to private cars.** Johor's transport councillor says the road beside the Johor Bahru checkpoint will take only buses and taxis from 20 December 2026, with e-hailing pick-ups moved to Jalan Tun Razak. No official notice yet, and the same paper reported 2027 in September, so check before relying on it. [The Straits Times, 8 Oct 2026](https://www.straitstimes.com/asia/se-asia/how-a-one-month-buffer-and-jb-transport-upgrades-will-prepare-commuters-for-the-rts-link)
 - **From Thursday 31 December 2026: Last day for the cheaper ERP2 unit for foreign cars.** Foreign-registered vehicles can buy Singapore's ERP2 on-board unit at S$158.70 until 31 December 2026. The unit is optional, but without one a vehicle pays a flat road-pricing fee from 2027. [LTA, 6 Feb 2026](https://www.lta.gov.sg/content/ltagov/en/newsroom/2026/2/news-releases/updates-foreign-registered-vehicles-entering-singapore.html)
 - **From Friday 1 January 2027: Singapore VEP rises to S$50 a day, free days end.** From 1 January 2027, the VEP for foreign cars rises from S$35 to S$50 a day and for motorcycles from S$4 to S$7. It still does not apply on weekends and Singapore public holidays, but the 10 free days a year and the free weekday hours end. A vehicle without an ERP2 unit pays a flat S$10 (motorcycles S$3) on each day road pricing runs. The goods vehicle permit rises from S$40 to S$70 a month. [LTA, 6 Feb 2026](https://www.lta.gov.sg/content/ltagov/en/newsroom/2026/2/news-releases/updates-foreign-registered-vehicles-entering-singapore.html)
 - **From Friday 1 January 2027: Malaysian taxis pay S$15 a trip into Singapore.** From 1 January 2027, the permit for a Malaysia-registered taxi entering Singapore changes from S$2 a month to S$15 a trip. Expect cross-border fares to rise. [LTA, 25 Jun 2026](https://www.lta.gov.sg/content/ltagov/en/newsroom/2026/6/news-releases/update-for-malaysia-registered-taxis-entering-singapore.html)
@@ -55,27 +55,12 @@ Standing rules:
 
 ## The ringgit this week
 
-S$1 = RM3.2196 on 2026-12-11, 0.3% weaker against the ringgit than a week ago. 30-day range RM3.1733 to RM3.2306.
+S$1 = RM3.2159 on 2026-12-18, 0.1% weaker against the ringgit than a week ago. 30-day range RM3.1883 to RM3.2306.
 
 ## The checkpoints at build time
 
-![Woodlands Causeway, towards Johor](https://causeway-weekly.vercel.app/issues/2026-12-13/cam-2701.jpg)
-*Woodlands Causeway, towards Johor*
-
-![Woodlands Checkpoint, towards BKE](https://causeway-weekly.vercel.app/issues/2026-12-13/cam-2702.jpg)
-*Woodlands Checkpoint, towards BKE*
-
-![Woodlands Flyover, towards the checkpoint](https://causeway-weekly.vercel.app/issues/2026-12-13/cam-2704.jpg)
+![Woodlands Flyover, towards the checkpoint](https://causeway-weekly.vercel.app/issues/2026-12-20/cam-2704.jpg)
 *Woodlands Flyover, towards the checkpoint*
-
-![Second Link at Tuas](https://causeway-weekly.vercel.app/issues/2026-12-13/cam-4703.jpg)
-*Second Link at Tuas*
-
-![Tuas Checkpoint](https://causeway-weekly.vercel.app/issues/2026-12-13/cam-4713.jpg)
-*Tuas Checkpoint*
-
-![AYE after Tuas West Road, towards the checkpoint](https://causeway-weekly.vercel.app/issues/2026-12-13/cam-4712.jpg)
-*AYE after Tuas West Road, towards the checkpoint*
 
 ## Sponsor
 

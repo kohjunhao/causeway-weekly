@@ -46,6 +46,15 @@ class SaveCameraImages(unittest.TestCase):
 
         self.assertEqual([c["id"] for c in kept], ["2701"])
 
+    def test_a_photo_reserves_its_height_so_links_below_it_land_right(self):
+        cams = [{"id": "2701", "name": "Woodlands", "image": "http://cam/good"}]
+        photo = io.BytesIO()
+        Image.new("RGB", (1920, 1080)).save(photo, "JPEG")
+        with tempfile.TemporaryDirectory() as tmp:
+            with mock.patch.object(build, "get", return_value=mock.Mock(content=photo.getvalue())):
+                kept = build.save_camera_images(cams, Path(tmp))
+        self.assertIn('width="960" height="540"', build.render_cams(kept, "2026-12-20T18:00:00+08:00", "issues/x"))
+
 
 if __name__ == "__main__":
     unittest.main()

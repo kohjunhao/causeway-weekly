@@ -122,6 +122,7 @@ def save_camera_image(cam, folder):
     img = img.resize((CAMERA_WIDTH, round(img.height * ratio)))
     img.save(path, "JPEG", quality=72, optimize=True)
     cam["file"] = path.name
+    cam["height"] = img.height
 
 
 def save_camera_images(cams, folder):
@@ -944,7 +945,7 @@ def render_cams(cams, stamp, folder_rel):
         return f'<p>No camera photo came through at build time. <a href="{LIVE_CAMERAS_URL}">See the live cameras on OneMotoring</a>.</p>'
     figs = []
     for c in cams:
-        figs.append(f'<figure class="cam"><img src="/{folder_rel}/{c["file"]}" alt="{esc(c["name"])}" loading="lazy" width="{CAMERA_WIDTH}"><figcaption>{esc(c["name"])}</figcaption></figure>')
+        figs.append(f'<figure class="cam"><img src="/{folder_rel}/{c["file"]}" alt="{esc(c["name"])}" loading="lazy" width="{CAMERA_WIDTH}" height="{c["height"]}"><figcaption>{esc(c["name"])}</figcaption></figure>')
     when = dt.datetime.fromisoformat(stamp).strftime("%A %-d %B %Y, %H:%M")
     return f'<p class="sub">One photo from each camera at {when} Singapore time, from LTA through data.gov.sg. They show that moment only. <a href="{LIVE_CAMERAS_URL}">Live view on OneMotoring</a>.</p><div class="cams">{"".join(figs)}</div>'
 
@@ -1013,7 +1014,7 @@ def issue_sections(ctx):
 <h2>The checkpoints when this issue was built</h2>
 {render_cams(ctx['cams'], ctx['stamp'], ctx['folder_rel'])}
 
-<h2 id="sponsor-slot">Sponsor</h2>
+<h2 id="sponsor">Sponsor</h2>
 {render_sponsor_slot()}
 </div>
 """

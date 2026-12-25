@@ -274,7 +274,15 @@ try {
   const broken = await fetch(SITE + '/api/subscribe', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"email": ' });
   if (broken.status === 400) { ok('malformed sign-up body over real HTTP: 400, server still up'); } else { fail('malformed body gave ' + broken.status); }
 
-  // 6. the share picture
+  // 6. an old issue's Sponsor link still lands on that section of the home page
+  const oldest = JSON.parse(readFileSync(join(REPO, 'public', 'issues', 'issues.json'), 'utf8')).at(-1).date;
+  await go(`/issues/${oldest}`);
+  await shot('oldest-issue-390x844', true);
+  await evaluate(`document.querySelector('nav a[href="/#sponsor"]').click()`);
+  const landed = await until(() => evaluate(`(() => { const e = document.getElementById('sponsor'); if (location.pathname !== '/' || !e) { return null; } const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; })()`), 'old Sponsor link to land').catch(() => false);
+  if (landed) { ok(`the Sponsor link on the oldest issue (${oldest}) lands on the sponsor section`); } else { fail(`the Sponsor link on ${oldest} doesn't bring the sponsor section into view`); }
+
+  // 7. the share picture
   await send('Emulation.setDeviceMetricsOverride', { width: 1200, height: 630, deviceScaleFactor: 1, mobile: false });
   await go(`/issues/${LATEST}/share.png`);
   await shot('share-card', false);

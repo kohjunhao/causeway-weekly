@@ -29,7 +29,7 @@ def live(readers=None, today=D(2026, 12, 24)):
         build.apply_fact_holidays(sg, my, sources)
     return {
         "stamp": "2026-12-24T18:00:00+08:00",
-        "cams": [{"id": "2701", "name": "Woodlands Causeway, towards Johor", "file": "cam-2701.jpg"}],
+        "cams": [{"id": "2701", "name": "Woodlands Causeway, towards Johor", "file": "cam-2701.jpg", "height": 540}],
         "holidays": (sg, my, sources),
         "fx": {"rate": 3.17, "date": "2026-12-23", "week_ago": 3.16, "low": 3.15, "high": 3.2},
         "readers": readers,
@@ -219,6 +219,13 @@ class OldIssues(Built):
 
     def test_an_archived_issue_now_points_sponsors_at_the_sponsor_page(self):
         self.assertEqual((self.out / "issues" / "2026-11-02.html").read_text(), '<p><a href="/sponsor">Book the next issue</a></p>')
+
+    def test_the_home_page_keeps_every_section_old_issues_link_to(self):
+        archive = Path(build.__file__).parent / "public" / "issues"
+        linked = {a for p in archive.glob("*.html") for a in re.findall(r'href="/#([\w-]+)"', p.read_text())}
+        self.assertIn("sponsor", linked)
+        missing = {a for a in linked if f'id="{a}"' not in self.home}
+        self.assertEqual(missing, set())
 
 
 class Email(Built):

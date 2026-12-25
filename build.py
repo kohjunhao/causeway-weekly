@@ -755,7 +755,7 @@ form.sub{display:grid;gap:10px;margin:12px 0 0}form.stack{display:grid;gap:14px;
 #copylink{min-width:136px}
 .share{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
 .follow{display:grid;gap:22px}.way h3{margin:0 0 8px}.way .sub{margin:0 0 4px}.way .share{margin:12px 0 10px}.way .small{margin:0}
-.way+.way{border-top:1px solid var(--line);padding-top:20px}.email-closed #byemail{order:2;border-top:1px solid var(--line);padding-top:20px}.email-closed #bycalendar{border-top:0;padding-top:0}
+.way+.way{border-top:1px solid var(--line);padding-top:20px}.gate-closed #byemail{order:2;border-top:1px solid var(--line);padding-top:20px}.gate-closed #bycalendar{border-top:0;padding-top:0}
 .closed{margin:0;max-width:60ch}.url{font-weight:700;color:var(--ink);overflow-wrap:anywhere}
 .oneline{font-size:21px;font-weight:800;margin:6px 0;letter-spacing:-.01em}
 .cams{display:grid;gap:12px}.cam{margin:0}.cam img{border-radius:10px;border:1px solid var(--line)}.cam figcaption{font-size:13.5px;color:var(--muted);margin-top:4px}
@@ -776,7 +776,7 @@ table.method td.n{white-space:nowrap;font-weight:800;font-variant-numeric:tabula
 footer{border-top:1px solid var(--line);margin-top:56px;padding:24px 0 44px;color:var(--muted);font-size:14.5px;background:var(--card)}
 footer p{max-width:72ch}footer nav{margin-bottom:6px}
 @media(min-width:560px){h1{font-size:34px;margin-top:26px}p.lead{font-size:18px}nav{gap:0 18px}nav a{font-size:15px}form.sub{grid-template-columns:1fr auto;align-items:end}.msg{min-height:3em}.cams{grid-template-columns:1fr 1fr}.card{padding:22px}.board{padding:26px 24px 22px}}
-@media(min-width:860px){.rules{grid-template-columns:1fr 1fr}.follow{grid-template-columns:1fr 1fr;gap:32px}.way+.way,.email-closed #byemail{border-top:0;padding-top:0}}
+@media(min-width:860px){.rules{grid-template-columns:1fr 1fr}.follow{grid-template-columns:1fr 1fr;gap:32px}.way+.way,.gate-closed #byemail{border-top:0;padding-top:0}}
 @media(min-width:960px){.msg,.msg.short{min-height:1.5em}.top-grid{grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:start}h1{font-size:46px}.board h2{font-size:34px}}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 """
@@ -823,7 +823,7 @@ SCRIPT = """
 STALE_SCRIPT = "(function(s){if(Date.now()>new Date(s.getAttribute('data-last')+'T23:59:59+08:00').getTime()){s.hidden=false}})(document.getElementById('stale'))"
 # Asks the host whether sign-up can work. When it can't, the form gives way to
 # a plain sentence and the calendar moves up to first place.
-GATE_SCRIPT = "(function(s,u,a,b){if(!window.fetch){return}fetch(u).then(function(r){return r.json()}).then(function(j){if(j&&j.open===false){s.classList.add('email-closed');document.getElementById(a).hidden=true;document.getElementById(b).hidden=false}}).catch(function(){})})"
+GATE_SCRIPT = "(function(s,u,a,b){if(!window.fetch){return}fetch(u).then(function(r){return r.json()}).then(function(j){if(j&&j.open===false){s.classList.add('gate-closed');document.getElementById(a).hidden=true;document.getElementById(b).hidden=false}}).catch(function(){})})"
 SIGNUP_SCRIPT = GATE_SCRIPT + "(document.getElementById('subscribe'),'/api/subscribe','signup-open','signup-closed')"
 CONTACT_SCRIPT = GATE_SCRIPT + "(document.getElementById('enquire'),'/api/contact','contact-open','contact-closed')"
 COPY_SCRIPT = "(function(c){if(navigator.clipboard){c.hidden=false}})(document.getElementById('copylink'))"

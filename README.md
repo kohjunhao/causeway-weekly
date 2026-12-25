@@ -25,7 +25,7 @@ No test sends email or touches live storage. The JavaScript tests use an in-memo
 
 ## How an issue is built
 
-`build.py` writes the whole site into `public/` and the email into `email/`. It first reads the live site's `/issues/issues.json` and stops if the live site has published an issue this checkout lacks, because issue numbers and the "issues published" figure are counted from the local archive. Pull `main` and build again. `PORTING.md` has the full story. The GitHub Action in `.github/workflows/weekly.yml` runs it every Sunday at 6 pm Singapore time, commits `public/`, opens a GitHub issue whose body is the newsletter (GitHub emails that to the owner), and then runs `send.py`.
+`build.py` writes the whole site into `public/` and the email into `email/`. It first reads the live site's `/issues/issues.json` and stops if the live site has published an issue this checkout lacks, because issue numbers and the "issues published" figure are counted from the local archive. Pull `main` and build again. `PORTING.md` has the publishing steps. The GitHub Action in `.github/workflows/weekly.yml` runs it every Sunday at 6 pm Singapore time, commits `public/`, opens a GitHub issue whose body is the newsletter (GitHub emails that to the owner), and then runs `send.py`.
 
 ### The risk level
 

@@ -1,0 +1,2 @@
+# A calendar file must keep its CRLF line ends (RFC 5545).
+*.ics -text

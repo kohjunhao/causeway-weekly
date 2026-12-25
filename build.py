@@ -832,10 +832,13 @@ STALE_SCRIPT = "(function(s){if(Date.now()>new Date(s.getAttribute('data-last')+
 # Asks the host whether a form can work. Its fields stay disabled until the
 # answer arrives, so nobody is typing when a closed form gives way to a plain
 # sentence. On the home page the calendar then moves up to first place.
+# A host that stalls must not keep the form locked: the fields come back
+# after this long whatever happens.
+GATE_WAIT_MS = 4000
 GATE_SCRIPT = ("(function(s,u,a,b){if(!window.fetch){return}var o=document.getElementById(a),f=o.querySelectorAll('input,textarea,button');"
-               "function hold(v){for(var i=0;i<f.length;i++){f[i].disabled=v}}hold(true);"
+               "function hold(v){for(var i=0;i<f.length;i++){f[i].disabled=v}}hold(true);setTimeout(function(){hold(false)},%d);"
                "fetch(u).then(function(r){return r.json()}).then(function(j){if(j&&j.open===false){s.classList.add('gate-closed');o.hidden=true;document.getElementById(b).hidden=false}})"
-               ".catch(function(){}).then(function(){hold(false)})})")
+               ".catch(function(){}).then(function(){hold(false)})})") % GATE_WAIT_MS
 SIGNUP_SCRIPT = GATE_SCRIPT + "(document.getElementById('subscribe'),'/api/subscribe','signup-open','signup-closed')"
 CONTACT_SCRIPT = GATE_SCRIPT + "(document.getElementById('enquire'),'/api/contact','contact-open','contact-closed')"
 COPY_SCRIPT = "(function(c){if(navigator.clipboard){c.hidden=false}})(document.getElementById('copylink'))"

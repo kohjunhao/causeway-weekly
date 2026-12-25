@@ -123,8 +123,28 @@ class Calendar(Built):
         self.assertIn("every High day of the next four months", box)
 
     def test_the_form_is_held_until_the_host_answers(self):
-        self.assertIn("hold(true);fetch(u)", build.GATE_SCRIPT)
+        self.assertIn("hold(true);", build.GATE_SCRIPT)
         self.assertIn(".then(function(){hold(false)})", build.GATE_SCRIPT)
+
+    def test_a_host_that_never_answers_gives_the_fields_back_after_a_few_seconds(self):
+        stub = """
+const fields = [{ disabled: false }, { disabled: false }];
+const open = { hidden: false, querySelectorAll: () => fields };
+const timers = [];
+globalThis.window = { fetch: true };
+globalThis.document = { getElementById: () => open };
+globalThis.fetch = () => new Promise(() => {});
+globalThis.setTimeout = (run, ms) => { timers.push([run, ms]); };
+const gate = eval(process.argv[1]);
+gate({ classList: { add() {} } }, '/api/subscribe', 'signup-open', 'signup-closed');
+const held = fields.every((f) => f.disabled);
+timers.forEach(([run]) => run());
+console.log(JSON.stringify({ held, waits: timers.map(([, ms]) => ms), free: fields.every((f) => !f.disabled) }));
+"""
+        import subprocess
+        out = subprocess.run(["node", "-e", stub, build.GATE_SCRIPT], capture_output=True, text=True, timeout=20)
+        self.assertEqual(json.loads(out.stdout or "{}"), {"held": True, "waits": [build.GATE_WAIT_MS], "free": True}, out.stderr)
+        self.assertLessEqual(build.GATE_WAIT_MS, 5000)
 
     def test_a_dated_rule_change_is_an_entry_with_its_source(self):
         (event,) = self.event_on("20270101", "Rule change: Singapore VEP rises")

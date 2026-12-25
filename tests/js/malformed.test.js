@@ -63,8 +63,22 @@ for (const [name, email] of [
   });
 }
 
-test('a GET gets a 405', async () => {
+test('a GET says sign-up is open when storage and mail are set up', async () => {
   const res = await world().call('subscribe', { method: 'GET' });
+  assert.equal(res.statusCode, 200);
+  assert.deepEqual(res.body, { ok: true, open: true });
+});
+
+test('a GET says sign-up is closed when mail is not set up, and saves nothing', async () => {
+  const w = world({ deps: { mailer: null } });
+  const res = await w.call('subscribe', { method: 'GET' });
+  assert.equal(res.statusCode, 200);
+  assert.deepEqual(res.body, { ok: true, open: false });
+  assert.equal(w.store.items.size, 0);
+});
+
+test('a PUT gets a 405', async () => {
+  const res = await world().call('subscribe', { method: 'PUT' });
   assert.equal(res.statusCode, 405);
 });
 

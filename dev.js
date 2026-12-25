@@ -28,6 +28,7 @@ const TYPES = {
   '.json': 'application/json',
   '.jpg': 'image/jpeg',
   '.png': 'image/png',
+  '.ics': 'text/calendar; charset=utf-8',
 };
 
 const site = `http://${HOST}:${PORT}`;
@@ -42,7 +43,8 @@ const printingMailer = {
 };
 const deps = {
   store: memoryStore(() => new Date()),
-  mailer: printingMailer,
+  // SIGNUP=off node dev.js shows the site as it is before a mail provider is set up.
+  mailer: process.env.SIGNUP === 'off' ? null : printingMailer,
   clock: () => new Date(),
   config: { siteUrl: site, linkSecret: 'dev-only-signing-secret', exportKey: DEV_OWNER_KEY, contactEmail: 'owner@dev.invalid' },
 };

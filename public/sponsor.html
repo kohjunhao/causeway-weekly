@@ -3,6 +3,7 @@
 <title>Sponsor Causeway Weekly: one plain-text slot per Sunday issue</title><meta name="description" content="One sponsor per issue of Causeway Weekly, the Sunday briefing for people who cross between Johor Bahru and Singapore. S$200, plain text, no tracking.">
 <link rel="canonical" href="https://causeway-weekly.vercel.app/sponsor">
 <link rel="alternate" type="application/rss+xml" title="Causeway Weekly" href="https://causeway-weekly.vercel.app/feed.xml">
+<link rel="alternate" type="text/calendar" title="Causeway Weekly risk days and rule changes" href="https://causeway-weekly.vercel.app/calendar.ics">
 <meta property="og:site_name" content="Causeway Weekly"><meta property="og:type" content="article"><meta property="og:url" content="https://causeway-weekly.vercel.app/sponsor">
 <meta property="og:title" content="Sponsor Causeway Weekly: one plain-text slot per Sunday issue"><meta property="og:description" content="One sponsor per issue of Causeway Weekly, the Sunday briefing for people who cross between Johor Bahru and Singapore. S$200, plain text, no tracking.">
 <meta name="theme-color" content="#0b5a3c"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b5a3c'/%3E%3Crect x='3.5' y='3.5' width='25' height='25' rx='4.5' fill='none' stroke='%23fff' stroke-width='1.6'/%3E%3Cpath d='M8 20h16' stroke='%23f2c230' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M8 13h16' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
@@ -49,6 +50,7 @@ table.days tr.why td{border-top:0;padding:3px 0 10px;font-size:14.5px;color:#dce
 .risk{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13.5px;font-weight:800;white-space:nowrap;line-height:1.4;min-width:72px;text-align:center}
 .risk-high{background:var(--high);color:#fff}.risk-medium{background:var(--med);color:var(--med-ink)}.risk-low{color:var(--muted);font-weight:700}
 .board .risk{box-shadow:0 0 0 2px rgba(255,255,255,.9)}.board .risk-low{box-shadow:none;color:#e6f2eb}
+.quiet{margin:0 0 16px;font-size:15.5px;color:#e6f2eb}.quiet b{color:#fff}
 .advice{background:#fff;color:var(--ink);border-radius:12px;padding:12px 14px;margin:16px 0 0;font-size:15.5px}.advice b{display:block;margin:2px 0}
 .board-note{font-size:14px;color:#dcebe3;margin:14px 0 0}.board-note a{color:#fff}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 16px}
@@ -77,6 +79,9 @@ form.sub{display:grid;gap:10px;margin:12px 0 0}form.stack{display:grid;gap:14px;
 .msg{font-size:15px;font-weight:600;line-height:1.5;margin:10px 0 0;min-height:4.5em}.msg.short{min-height:3em}
 #copylink{min-width:136px}
 .share{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.follow{display:grid;gap:22px}.way h3{margin:0 0 8px}.way p.sub{margin:0 0 4px}.way .share{margin:12px 0 10px}.way .small{margin:0 0 8px}.btn.copy{min-height:44px;padding:8px 14px;margin-top:8px;min-width:140px;font-size:15px}
+.way+.way{border-top:1px solid var(--line);padding-top:20px}.gate-closed #byemail{order:2;border-top:1px solid var(--line);padding-top:20px}.gate-closed #bycalendar{border-top:0;padding-top:0}
+.closed{margin:0;max-width:60ch}.url{font-weight:700;color:var(--ink);overflow-wrap:anywhere}
 .oneline{font-size:21px;font-weight:800;margin:6px 0;letter-spacing:-.01em}
 .cams{display:grid;gap:12px}.cam{margin:0}.cam img{border-radius:10px;border:1px solid var(--line)}.cam figcaption{font-size:13.5px;color:var(--muted);margin-top:4px}
 .slot{border:2px dashed #b9b4a3;border-radius:14px;padding:16px;background:var(--soft)}.slot p{margin:0}.slot .tag+p{margin-top:6px}
@@ -96,7 +101,7 @@ table.method td.n{white-space:nowrap;font-weight:800;font-variant-numeric:tabula
 footer{border-top:1px solid var(--line);margin-top:56px;padding:24px 0 44px;color:var(--muted);font-size:14.5px;background:var(--card)}
 footer p{max-width:72ch}footer nav{margin-bottom:6px}
 @media(min-width:560px){h1{font-size:34px;margin-top:26px}p.lead{font-size:18px}nav{gap:0 18px}nav a{font-size:15px}form.sub{grid-template-columns:1fr auto;align-items:end}.msg{min-height:3em}.cams{grid-template-columns:1fr 1fr}.card{padding:22px}.board{padding:26px 24px 22px}}
-@media(min-width:860px){.rules{grid-template-columns:1fr 1fr}}
+@media(min-width:860px){.rules{grid-template-columns:1fr 1fr}.follow{grid-template-columns:1fr 1fr;gap:32px}.way+.way,.gate-closed #byemail{border-top:0;padding-top:0}}
 @media(min-width:960px){.msg,.msg.short{min-height:1.5em}.top-grid{grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:start}h1{font-size:46px}.board h2{font-size:34px}}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 </style></head>
@@ -123,6 +128,7 @@ footer p{max-width:72ch}footer nav{margin-bottom:6px}
 
 <section class="card" id="enquire" aria-labelledby="enquire-h" style="margin-top:28px">
 <h2 id="enquire-h">Ask about a date</h2>
+<div id="contact-open">
 <p class="sub">Your message goes straight to the owner's inbox by email. The site doesn't store it and nothing you write here is public.</p>
 <form class="stack" id="contactform" method="post" action="/api/contact">
 <input type="hidden" name="topic" value="sponsor">
@@ -133,11 +139,13 @@ footer p{max-width:72ch}footer nav{margin-bottom:6px}
 <div><button type="submit">Send enquiry</button></div>
 </form>
 <p class="msg" id="contactmsg" role="status" aria-live="polite"></p>
-</section>
+</div>
+<p class="closed" id="contact-closed" hidden>The enquiry form isn't open yet. Until it opens, no message can be sent from this page.</p>
+</section><script>(function(s,u,a,b){if(!window.fetch){return}var o=document.getElementById(a),f=o.querySelectorAll('input,textarea,button');function hold(v){for(var i=0;i<f.length;i++){f[i].disabled=v}}hold(true);setTimeout(function(){hold(false)},4000);fetch(u).then(function(r){return r.json()}).then(function(j){if(j&&j.open===false){s.classList.add('gate-closed');o.hidden=true;document.getElementById(b).hidden=false}}).catch(function(){}).then(function(){hold(false)})})(document.getElementById('enquire'),'/api/contact','contact-open','contact-closed')</script>
 </div>
 </main>
 <footer><div class="wrap">
-<nav aria-label="Footer"><a href="/#method">How the risk level works</a><a href="/privacy">Privacy</a><a href="/sponsor">Sponsor</a><a href="/feed.xml">RSS</a><a href="https://github.com/kohjunhao/causeway-weekly">Source code</a></nav>
+<nav aria-label="Footer"><a href="/#method">How the risk level works</a><a href="/privacy">Privacy</a><a href="/sponsor">Sponsor</a><a href="/#subscribe">Calendar</a><a href="/feed.xml">RSS</a><a href="https://github.com/kohjunhao/causeway-weekly">Source code</a></nav>
 <p>A script builds Causeway Weekly every Sunday at 6 pm Singapore time from LTA traffic cameras, official holiday and school calendars, and dated government and news releases. Nobody edits an issue before it goes out, so check anything you plan a trip around against the linked source.</p>
 <p>The risk level is a calendar rule. It doesn't measure traffic and it doesn't give queue times. For the live picture, use <a href="https://onemotoring.lta.gov.sg/content/onemotoring/home/driving/traffic_information/traffic-cameras.html">LTA's checkpoint cameras</a>.</p>
 </div></footer>
@@ -164,16 +172,19 @@ footer p{max-width:72ch}footer nav{margin-bottom:6px}
   }
   wire('subform','submsg','/api/subscribe',
     'Check your inbox. If that address can receive mail, a link to confirm is on its way.',
-    'Email sign-up is not switched on yet. Use the RSS feed for now.',
+    'The Sunday email is not open yet. Nothing was saved. Add the calendar or use the RSS feed until it opens.',
     'That email address did not go through. Check it and try again.');
   wire('contactform','contactmsg','/api/contact',
     'Sent. You will get a reply at the address you gave.',
     'The contact form is not switched on yet. Nothing was sent.',
     'Add a working email address and a message, then send it again.');
-  var c=document.getElementById('copylink');
-  if(c&&navigator.clipboard){
-    c.addEventListener('click',function(){navigator.clipboard.writeText(c.getAttribute('data-url')).then(function(){c.textContent='Link copied'})});
-  }
+  ['copylink','copycal'].forEach(function(id){
+    var c=document.getElementById(id);
+    if(c&&navigator.clipboard){
+      c.hidden=false;
+      c.addEventListener('click',function(){navigator.clipboard.writeText(c.getAttribute('data-url')).then(function(){c.textContent='Copied'})});
+    }
+  });
 })();
 </script>
 </body></html>

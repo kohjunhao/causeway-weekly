@@ -1,0 +1,487 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Causeway Weekly//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Causeway Weekly
+X-WR-CALDESC:Jam risk days on the Johor to Singapore Causeway and dated rul
+ e changes\, from a calendar rule.
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+BEGIN:VEVENT
+UID:risk-2026-12-26@causeway-weekly.vercel.app
+DTSTAMP:20261225T100000Z
+DTSTART;VALUE=DATE:20261226
+DTEND;VALUE=DATE:20261227
+SUMMARY:Causeway: High jam risk both ways
+DESCRIPTION:ICA expects heavy traffic\; Saturday\, first day of the weekend
+ \; Singapore school holidays\; Johor school holidays. A calendar rule sets
+  the level and measures no traffic. https://causeway-weekly.vercel.app/#me
+ thod
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:risk-2026-12-27@causeway-weekly.vercel.app
+DTSTAMP:20261225T100000Z
+DTSTART;VALUE=DATE:20261227
+DTEND;VALUE=DATE:20261228
+SUMMARY:Causeway: High jam risk both ways
+DESCRIPTION:ICA expects heavy traffic\; Sunday\, last day of the weekend\; 
+ Singapore school holidays\; Johor school holidays. A calendar rule sets th
+ e level and measures no traffic. https://causeway-weekly.vercel.app/#metho
+ d
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:risk-2026-12-28@causeway-weekly.vercel.app
+DTSTAMP:20261225T100000Z
+DTSTART;VALUE=DATE:20261228
+DTEND;VALUE=DATE:20261229
+SUMMARY:Causeway: High jam risk both ways
+DESCRIPTION:ICA expects heavy traffic\; Singapore school holidays\; Johor s
+ chool holidays. A calendar rule sets the level and measures no traffic. ht
+ tps://causeway-weekly.vercel.app/#method
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:risk-2026-12-29@causeway-weekly.vercel.app
+DTSTAMP:20261225T100000Z
+DTSTART;VALUE=DATE:20261229
+DTEND;VALUE=DATE:20261230
+SUMMARY:Causeway: High jam risk both ways
+DESCRIPTION:ICA expects heavy traffic\; Singapore school holidays\; Johor s
+ chool holidays. A calendar rule sets the level and measures no traffic. ht
+ tps://causeway-weekly.vercel.app/#method
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:risk-2026-12-30@causeway-weekly.vercel.app
+DTSTAMP:20261225T100000Z
+DTSTART;VALUE=DATE:20261230
+DTEND;VALUE=DATE:20261231
+SUMMARY:Causeway: High jam risk both ways
+DESCRIPTION:ICA expects heavy traffic\; Singapore school holidays\; Johor s
+ chool holidays. A calendar rule sets the level and measures no traffic. ht
+ tps://causeway-weekly.vercel.app/#method
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:risk-2026-12-31@causeway-weekly.vercel.app
+DTSTAMP:20261225T100000Z
+DTSTART;VALUE=DATE:20261231
+DTEND;VALUE=DATE:20270101
+SUMMARY:Causeway: High jam risk both ways
+DESCRIPTION:ICA expects heavy traffic\; eve of New Year's Day in Singapore\
+ ; Singapore school holidays\; Johor school holidays. A calendar rule sets 
+ the level and measures no traffic. https://causeway-weekly.vercel.app/#met
+ hod
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:risk-2027-01-01@causeway-weekly.vercel.app
+DTSTAMP:20261225T100000Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:Causeway: High jam risk both ways
+DESCRIPTION:ICA expects heavy traffic\; Friday evening before the weekend\;
+  New Year's Day in Singapore\; Singapore school holidays\; Johor school ho
+ lidays. A calendar rule sets the level and measures no traffic. https://ca
+ useway-weekly.vercel.app/#method
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:risk-2027-01-02@causeway-weekly.vercel.app
+DTSTAMP:20261225T100000Z
+DTSTART;VALUE=DATE:20270102
+DTEND;VALUE=DATE:20270103
+SUMMARY:Causeway: High jam risk both ways
+DESCRIPTION:ICA expects heavy traffic\; Saturday\, first day of the weekend
+ \; Singapore school holidays\; Johor school holidays. A calendar rule sets
+  the level and measures no traffic. https://causeway-weekly.vercel.app/#me
+ thod
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:risk-2027-01-03@causeway-weekly.vercel.app
+DTSTAMP:20261225T100000Z
+DTSTART;VALUE=DATE:20270103
+DTEND;VALUE=DATE:20270104
+SUMMARY:Causeway: High jam risk both ways
+DESCRIPTION:ICA expects heavy traffic\; Sunday\, last day of the weekend\; 
+ Singapore school holidays end\; Johor school holidays end. A calendar rule
+  sets the level and measures no traffic. https://causeway-weekly.vercel.ap
+ p/#method
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:risk-2027-01-04@causeway-weekly.vercel.app
+DTSTAMP:20261225T100000Z
+DTSTART;VALUE=DATE:20270104
+DTEND;VALUE=DATE:20270105
+SUMMARY:Causeway: High jam risk both ways
+DESCRIPTION:ICA expects heavy traffic. A calendar rule sets the level and m
+ easures no traffic. https://causeway-weekly.vercel.app/#method
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:risk-2027-01-08@causeway-weekly.vercel.app
+DTSTAMP:20261225T100000Z
+DTSTART;VALUE=DATE:20270108
+DTEND;VALUE=DATE:20270109
+SUMMARY:Causeway: Medium jam risk to JB\, Low to Singapore
+DESCRIPTION:Friday evening before the weekend. A calendar rule sets the lev
+ el and measures no traffic. https://causeway-weekly.vercel.app/#method
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:risk-2027-01-22@causeway-weekly.vercel.app
+DTSTAMP:20261225T100000Z
+DTSTART;VALUE=DATE:20270122
+DTEND;VALUE=DATE:20270123
+SUMMARY:Causeway: High jam risk to JB\, Low to Singapore
+DESCRIPTION:Friday evening before the weekend\; Thaipusam in Johor. A calen
+ dar rule sets the level and measures no traffic. https://causeway-weekly.v
+ ercel.app/#method
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:risk-2027-02-05@causeway-weekly.vercel.app
+DTSTAMP:20261225T100000Z
+DTSTART;VALUE=DATE:20270205
+DTEND;VALUE=DATE:20270206
+SUMMARY:Causeway: High jam risk to JB\, Low to Singapore
+DESCRIPTION:Friday evening before the weekend\; eve of Chinese New Year in 
+ Singapore\; eve of Chinese New Year's Day in Johor\; Johor school holidays
+  begin. A calendar rule sets the level and measures no traffic. https://ca
+ useway-weekly.vercel.app/#method
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:risk-2027-02-06@causeway-weekly.vercel.app
+DTSTAMP:20261225T100000Z
+DTSTART;VALUE=DATE:20270206
+DTEND;VALUE=DATE:20270207
+SUMMARY:Causeway: High jam risk both ways
+DESCRIPTION:Saturday\, first day of the weekend\; eve of Chinese New Year\,
+  second day in Singapore\; eve of Second Day of Chinese New Year in Johor\
+ ; Chinese New Year in Singapore\; Chinese New Year's Day in Johor\; Johor 
+ school holidays. A calendar rule sets the level and measures no traffic. h
+ ttps://causeway-weekly.vercel.app/#method
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:risk-2027-02-07@causeway-weekly.vercel.app
+DTSTAMP:20261225T100000Z
+DTSTART;VALUE=DATE:20270207
+DTEND;VALUE=DATE:20270208
+SUMMARY:Causeway: High jam risk both ways
+DESCRIPTION:Sunday\, last day of the weekend\; eve of Day off for Chinese N
+ ew Year in Singapore\; eve of Awal Ramadan in Johor\; Chinese New Year\, s
+ econd day in Singapore\; Second Day of Chinese New Year in Johor\; Johor s
+ chool holidays. A calendar rule sets the level and measures no traffic. ht
+ tps://causeway-weekly.vercel.app/#method
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:risk-2027-02-08@causeway-weekly.vercel.app
+DTSTAMP:20261225T100000Z
+DTSTART;VALUE=DATE:20270208
+DTEND;VALUE=DATE:20270209
+SUMMARY:Causeway: High jam risk both ways
+DESCRIPTION:eve of Day off for Chinese New Year in Johor\; Day off for Chin
+ ese New Year in Singapore\; Awal Ramadan in Johor\; Johor school holidays.
+  A calendar rule sets the level and measures no traffic. https://causeway-
+ weekly.vercel.app/#method
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:risk-2027-02-09@causeway-weekly.vercel.app
+DTSTAMP:20261225T100000Z
+DTSTART;VALUE=DATE:20270209
+DTEND;VALUE=DATE:20270210
+SUMMARY:Causeway: Medium jam risk to JB\, High to Singapore
+DESCRIPTION:Day off for Chinese New Year in Johor\; last day of the break\;
+  Johor school holidays. A calendar rule sets the level and measures no tra
+ ffic. https://causeway-weekly.vercel.app/#method
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:risk-2027-02-12@causeway-weekly.vercel.app
+DTSTAMP:20261225T100000Z
+DTSTART;VALUE=DATE:20270212
+DTEND;VALUE=DATE:20270213
+SUMMARY:Causeway: High jam risk to JB\, Low to Singapore
+DESCRIPTION:Friday evening before the weekend\; Johor school holidays. A ca
+ lendar rule sets the level and measures no traffic. https://causeway-weekl
+ y.vercel.app/#method
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:risk-2027-02-13@causeway-weekly.vercel.app
+DTSTAMP:20261225T100000Z
+DTSTART;VALUE=DATE:20270213
+DTEND;VALUE=DATE:20270214
+SUMMARY:Causeway: High jam risk to JB\, Low to Singapore
+DESCRIPTION:Saturday\, first day of the weekend\; Johor school holidays. A 
+ calendar rule sets the level and measures no traffic. https://causeway-wee
+ kly.vercel.app/#method
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:risk-2027-02-14@causeway-weekly.vercel.app
+DTSTAMP:20261225T100000Z
+DTSTART;VALUE=DATE:20270214
+DTEND;VALUE=DATE:20270215
+SUMMARY:Causeway: Low jam risk to JB\, High to Singapore
+DESCRIPTION:Sunday\, last day of the weekend\; Johor school holidays end. A
+  calendar rule sets the level and measures no traffic. https://causeway-we
+ ekly.vercel.app/#method
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:risk-2027-03-05@causeway-weekly.vercel.app
+DTSTAMP:20261225T100000Z
+DTSTART;VALUE=DATE:20270305
+DTEND;VALUE=DATE:20270306
+SUMMARY:Causeway: High jam risk to JB\, Low to Singapore
+DESCRIPTION:Friday evening before the weekend\; Johor school holidays begin
+ . A calendar rule sets the level and measures no traffic. https://causeway
+ -weekly.vercel.app/#method
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:risk-2027-03-06@causeway-weekly.vercel.app
+DTSTAMP:20261225T100000Z
+DTSTART;VALUE=DATE:20270306
+DTEND;VALUE=DATE:20270307
+SUMMARY:Causeway: High jam risk to JB\, Low to Singapore
+DESCRIPTION:Saturday\, first day of the weekend\; Johor school holidays beg
+ in. A calendar rule sets the level and measures no traffic. https://causew
+ ay-weekly.vercel.app/#method
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:risk-2027-03-07@causeway-weekly.vercel.app
+DTSTAMP:20261225T100000Z
+DTSTART;VALUE=DATE:20270307
+DTEND;VALUE=DATE:20270308
+SUMMARY:Causeway: Low jam risk to JB\, High to Singapore
+DESCRIPTION:Sunday\, last day of the weekend\; Johor school holidays. A cal
+ endar rule sets the level and measures no traffic. https://causeway-weekly
+ .vercel.app/#method
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:risk-2027-03-09@causeway-weekly.vercel.app
+DTSTAMP:20261225T100000Z
+DTSTART;VALUE=DATE:20270309
+DTEND;VALUE=DATE:20270310
+SUMMARY:Causeway: High jam risk to JB\, Low to Singapore
+DESCRIPTION:eve of Hari Raya Puasa in Singapore\; eve of Hari Raya Puasa (t
+ entative) in Johor\; Johor school holidays. A calendar rule sets the level
+  and measures no traffic. https://causeway-weekly.vercel.app/#method
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:risk-2027-03-10@causeway-weekly.vercel.app
+DTSTAMP:20261225T100000Z
+DTSTART;VALUE=DATE:20270310
+DTEND;VALUE=DATE:20270311
+SUMMARY:Causeway: High jam risk both ways
+DESCRIPTION:eve of Hari Raya Puasa Holiday Day 2 (tentative) in Johor\; Har
+ i Raya Puasa in Singapore\; Hari Raya Puasa (tentative) in Johor\; Johor s
+ chool holidays. A calendar rule sets the level and measures no traffic. ht
+ tps://causeway-weekly.vercel.app/#method
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:risk-2027-03-11@causeway-weekly.vercel.app
+DTSTAMP:20261225T100000Z
+DTSTART;VALUE=DATE:20270311
+DTEND;VALUE=DATE:20270312
+SUMMARY:Causeway: Medium jam risk to JB\, High to Singapore
+DESCRIPTION:Hari Raya Puasa Holiday Day 2 (tentative) in Johor\; last day o
+ f the break\; Johor school holidays. A calendar rule sets the level and me
+ asures no traffic. https://causeway-weekly.vercel.app/#method
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:risk-2027-03-12@causeway-weekly.vercel.app
+DTSTAMP:20261225T100000Z
+DTSTART;VALUE=DATE:20270312
+DTEND;VALUE=DATE:20270313
+SUMMARY:Causeway: High jam risk to JB\, Low to Singapore
+DESCRIPTION:Friday evening before the weekend\; Singapore school holidays b
+ egin\; Johor school holidays. A calendar rule sets the level and measures 
+ no traffic. https://causeway-weekly.vercel.app/#method
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:risk-2027-03-13@causeway-weekly.vercel.app
+DTSTAMP:20261225T100000Z
+DTSTART;VALUE=DATE:20270313
+DTEND;VALUE=DATE:20270314
+SUMMARY:Causeway: High jam risk to JB\, Low to Singapore
+DESCRIPTION:Saturday\, first day of the weekend\; Singapore school holidays
+  begin\; Johor school holidays. A calendar rule sets the level and measure
+ s no traffic. https://causeway-weekly.vercel.app/#method
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:risk-2027-03-14@causeway-weekly.vercel.app
+DTSTAMP:20261225T100000Z
+DTSTART;VALUE=DATE:20270314
+DTEND;VALUE=DATE:20270315
+SUMMARY:Causeway: Low jam risk to JB\, High to Singapore
+DESCRIPTION:Sunday\, last day of the weekend\; Singapore school holidays\; 
+ Johor school holidays end. A calendar rule sets the level and measures no 
+ traffic. https://causeway-weekly.vercel.app/#method
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:risk-2027-03-19@causeway-weekly.vercel.app
+DTSTAMP:20261225T100000Z
+DTSTART;VALUE=DATE:20270319
+DTEND;VALUE=DATE:20270320
+SUMMARY:Causeway: High jam risk to JB\, Low to Singapore
+DESCRIPTION:Friday evening before the weekend\; Singapore school holidays. 
+ A calendar rule sets the level and measures no traffic. https://causeway-w
+ eekly.vercel.app/#method
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:risk-2027-03-20@causeway-weekly.vercel.app
+DTSTAMP:20261225T100000Z
+DTSTART;VALUE=DATE:20270320
+DTEND;VALUE=DATE:20270321
+SUMMARY:Causeway: High jam risk to JB\, Low to Singapore
+DESCRIPTION:Saturday\, first day of the weekend\; Singapore school holidays
+ . A calendar rule sets the level and measures no traffic. https://causeway
+ -weekly.vercel.app/#method
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:risk-2027-03-21@causeway-weekly.vercel.app
+DTSTAMP:20261225T100000Z
+DTSTART;VALUE=DATE:20270321
+DTEND;VALUE=DATE:20270322
+SUMMARY:Causeway: Low jam risk to JB\, High to Singapore
+DESCRIPTION:Sunday\, last day of the weekend\; Singapore school holidays en
+ d. A calendar rule sets the level and measures no traffic. https://causewa
+ y-weekly.vercel.app/#method
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:risk-2027-03-23@causeway-weekly.vercel.app
+DTSTAMP:20261225T100000Z
+DTSTART;VALUE=DATE:20270323
+DTEND;VALUE=DATE:20270324
+SUMMARY:Causeway: Low jam risk to JB\, High to Singapore
+DESCRIPTION:Sultan of Johor's Birthday in Johor\; last day of the break. A 
+ calendar rule sets the level and measures no traffic. https://causeway-wee
+ kly.vercel.app/#method
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:risk-2027-03-26@causeway-weekly.vercel.app
+DTSTAMP:20261225T100000Z
+DTSTART;VALUE=DATE:20270326
+DTEND;VALUE=DATE:20270327
+SUMMARY:Causeway: High jam risk to JB\, Low to Singapore
+DESCRIPTION:Friday evening before the weekend\; Good Friday in Singapore. A
+  calendar rule sets the level and measures no traffic. https://causeway-we
+ ekly.vercel.app/#method
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:rule-2026-12-31-last-day-for-the-cheaper-erp2-unit-for-foreign-cars@cau
+ seway-weekly.vercel.app
+DTSTAMP:20261225T100000Z
+DTSTART;VALUE=DATE:20261231
+DTEND;VALUE=DATE:20270101
+SUMMARY:Rule change: Last day for the cheaper ERP2 unit for foreign cars
+DESCRIPTION:Foreign-registered vehicles can buy Singapore's ERP2 on-board u
+ nit at S$158.70 until 31 December 2026. From 1 January 2027 the unit costs
+  S$403.30\, or S$174.40 for a motorcycle\, before any workshop fee. The un
+ it is optional\, but without one a vehicle pays a flat road-pricing fee fr
+ om 2027.\n\nSource LTA OneMotoring\, ERP 2 page\, checked 25 Dec 2026: htt
+ ps://onemotoring.lta.gov.sg/content/onemotoring/home/driving/ERP/erp-2.htm
+ l
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:rule-2027-01-01-jalan-jim-quee-beside-the-jb-checkpoint-closes-to-priva
+ te-cars@causeway-weekly.vercel.app
+DTSTAMP:20261225T100000Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:Rule change: Jalan Jim Quee beside the JB checkpoint closes to priv
+ ate cars
+DESCRIPTION:E-hailing pick-ups and drop-offs at JB Sentral moved from Jalan
+  Jim Quee to Jalan Tun Abdul Razak on 1 December 2026. Johor's state media
+  says private cars may still pick up and drop off on Jalan Jim Quee until 
+ 31 December 2026. Sin Chew Daily reported on 8 December\, citing the state
+ 's transport committee chairman\, that only buses and taxis may enter from
+  1 January 2027. The state media article that gave the 1 January date has 
+ since been taken down\, and we found no official notice of it on 25 Decemb
+ er\, so check before you rely on it.\n\nSource Media Digital Johor (state 
+ government)\, 7 Dec 2026 and Sin Chew Daily\, 8 Dec 2026\, checked 25 Dec 
+ 2026: https://mediadigitaljohor.gov.my/penyusunan-semula-laluan-e-hailing-
+ di-jb-sentral-bagi-lancarkan-pergerakan-trafik/ https://johor.sinchew.com.
+ my/news/20261208/johor/8167804
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:rule-2027-01-01-singapore-vep-rises-to-s-50-a-day-free-days-end@causewa
+ y-weekly.vercel.app
+DTSTAMP:20261225T100000Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:Rule change: Singapore VEP rises to S$50 a day\, free days end
+DESCRIPTION:From 1 January 2027\, the VEP for foreign cars rises from S$35 
+ to S$50 a day and for motorcycles from S$4 to S$7. It still does not apply
+  on weekends and Singapore public holidays\, but the 10 free days a year a
+ nd the free weekday hours end. A vehicle without an ERP2 unit pays a flat 
+ S$10 (motorcycles S$3) for each day road pricing runs\, taken from its Aut
+ opass card when it leaves. The goods vehicle permit rises from S$40 to S$7
+ 0 a month.\n\nSource LTA\, 6 Feb 2026 and LTA OneMotoring\, ERP 2 page\, c
+ hecked 25 Dec 2026: https://www.lta.gov.sg/content/ltagov/en/newsroom/2026
+ /2/news-releases/updates-foreign-registered-vehicles-entering-singapore.ht
+ ml https://onemotoring.lta.gov.sg/content/onemotoring/home/driving/ERP/erp
+ -2.html
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:rule-2027-01-01-malaysian-taxis-pay-s-15-a-trip-into-singapore@causeway
+ -weekly.vercel.app
+DTSTAMP:20261225T100000Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:Rule change: Malaysian taxis pay S$15 a trip into Singapore
+DESCRIPTION:From 1 January 2027\, the permit for a Malaysia-registered taxi
+  entering Singapore changes from S$2 a month to S$15 a trip. Expect cross-
+ border fares to rise.\n\nSource LTA\, 25 Jun 2026\, checked 25 Dec 2026: h
+ ttps://www.lta.gov.sg/content/ltagov/en/newsroom/2026/6/news-releases/upda
+ te-for-malaysia-registered-taxis-entering-singapore.html
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:rule-2027-01-04-singapore-cars-with-unpaid-jpj-summonses-can-t-leave-ma
+ laysia@causeway-weekly.vercel.app
+DTSTAMP:20261225T100000Z
+DTSTART;VALUE=DATE:20270104
+DTEND;VALUE=DATE:20270105
+SUMMARY:Rule change: Singapore cars with unpaid JPJ summonses can't leave M
+ alaysia
+DESCRIPTION:JPJ's director-general said on 11 December 2026 that from 4 Jan
+ uary 2027 Malaysia's Road Transport Department will bar Singapore-register
+ ed vehicles with unpaid JPJ summonses from leaving through the Sultan Iska
+ ndar Building or the Sultan Abu Bakar Complex until the summonses are paid
+ \, Bernama reported. He said JPJ will stop vehicles for checks around Joho
+ r\, away from the two checkpoints\, and will flag unpaid summonses through
+  Malaysia's VEP system when a car enters. Pay in the MyJPJ app\, at a JPJ 
+ counter or at a JPJ mobile unit.\n\nReported by Bernama\, 11 Dec 2026\, ch
+ ecked 25 Dec 2026: https://www.bernama.com/en/news.php?id=2646802
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

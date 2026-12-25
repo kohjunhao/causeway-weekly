@@ -387,14 +387,19 @@ def risk_day(d, sg_ph, my_ph, ranges, advisories):
     return f
 
 
+def high_days_beyond(sg_ph, my_ph):
+    """Every day after the fortnight, up to LOOKAHEAD_DAYS out, that reaches
+    High in either direction. The calendar file lists them all, so a day never
+    drops out one week and comes back the next."""
+    ranges, advisories = school_ranges(), advisory_ranges()
+    rows = (risk_day(TODAY + dt.timedelta(days=i), sg_ph, my_ph, ranges, advisories) for i in range(WINDOW_DAYS + 1, LOOKAHEAD_DAYS + 1))
+    return [f for f in rows if HIGH in (f["to_jb"], f["to_sg"])]
+
+
 def forecast(sg_ph, my_ph):
     ranges, advisories = school_ranges(), advisory_ranges()
     days = [risk_day(TODAY + dt.timedelta(days=i), sg_ph, my_ph, ranges, advisories) for i in range(1, WINDOW_DAYS + 1)]
-    beyond = []
-    for i in range(WINDOW_DAYS + 1, LOOKAHEAD_DAYS + 1):
-        f = risk_day(TODAY + dt.timedelta(days=i), sg_ph, my_ph, ranges, advisories)
-        if HIGH in (f["to_jb"], f["to_sg"]):
-            beyond.append(f)
+    beyond = high_days_beyond(sg_ph, my_ph)
     # Keep the worst days, so Christmas or Chinese New Year outrank the
     # ordinary school-holiday weekends that would otherwise fill the list.
     beyond = sorted(beyond, key=lambda f: (-f["score"], f["date"]))[:BEYOND_MAX]
@@ -754,7 +759,7 @@ form.sub{display:grid;gap:10px;margin:12px 0 0}form.stack{display:grid;gap:14px;
 .msg{font-size:15px;font-weight:600;line-height:1.5;margin:10px 0 0;min-height:4.5em}.msg.short{min-height:3em}
 #copylink{min-width:136px}
 .share{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
-.follow{display:grid;gap:22px}.way h3{margin:0 0 8px}.way .sub{margin:0 0 4px}.way .share{margin:12px 0 10px}.way .small{margin:0}
+.follow{display:grid;gap:22px}.way h3{margin:0 0 8px}.way p.sub{margin:0 0 4px}.way .share{margin:12px 0 10px}.way .small{margin:0 0 8px}.btn.copy{min-height:44px;padding:8px 14px;margin-top:8px;min-width:140px;font-size:15px}
 .way+.way{border-top:1px solid var(--line);padding-top:20px}.gate-closed #byemail{order:2;border-top:1px solid var(--line);padding-top:20px}.gate-closed #bycalendar{border-top:0;padding-top:0}
 .closed{margin:0;max-width:60ch}.url{font-weight:700;color:var(--ink);overflow-wrap:anywhere}
 .oneline{font-size:21px;font-weight:800;margin:6px 0;letter-spacing:-.01em}
@@ -810,10 +815,13 @@ SCRIPT = """
     'Sent. You will get a reply at the address you gave.',
     'The contact form is not switched on yet. Nothing was sent.',
     'Add a working email address and a message, then send it again.');
-  var c=document.getElementById('copylink');
-  if(c&&navigator.clipboard){
-    c.addEventListener('click',function(){navigator.clipboard.writeText(c.getAttribute('data-url')).then(function(){c.textContent='Link copied'})});
-  }
+  ['copylink','copycal'].forEach(function(id){
+    var c=document.getElementById(id);
+    if(c&&navigator.clipboard){
+      c.hidden=false;
+      c.addEventListener('click',function(){navigator.clipboard.writeText(c.getAttribute('data-url')).then(function(){c.textContent='Copied'})});
+    }
+  });
 })();
 """
 
@@ -821,9 +829,13 @@ SCRIPT = """
 # draws the page, so nothing below them moves. At the end of the page they
 # would run after a slow connection had already drawn the top.
 STALE_SCRIPT = "(function(s){if(Date.now()>new Date(s.getAttribute('data-last')+'T23:59:59+08:00').getTime()){s.hidden=false}})(document.getElementById('stale'))"
-# Asks the host whether sign-up can work. When it can't, the form gives way to
-# a plain sentence and the calendar moves up to first place.
-GATE_SCRIPT = "(function(s,u,a,b){if(!window.fetch){return}fetch(u).then(function(r){return r.json()}).then(function(j){if(j&&j.open===false){s.classList.add('gate-closed');document.getElementById(a).hidden=true;document.getElementById(b).hidden=false}}).catch(function(){})})"
+# Asks the host whether a form can work. Its fields stay disabled until the
+# answer arrives, so nobody is typing when a closed form gives way to a plain
+# sentence. On the home page the calendar then moves up to first place.
+GATE_SCRIPT = ("(function(s,u,a,b){if(!window.fetch){return}var o=document.getElementById(a),f=o.querySelectorAll('input,textarea,button');"
+               "function hold(v){for(var i=0;i<f.length;i++){f[i].disabled=v}}hold(true);"
+               "fetch(u).then(function(r){return r.json()}).then(function(j){if(j&&j.open===false){s.classList.add('gate-closed');o.hidden=true;document.getElementById(b).hidden=false}})"
+               ".catch(function(){}).then(function(){hold(false)})})")
 SIGNUP_SCRIPT = GATE_SCRIPT + "(document.getElementById('subscribe'),'/api/subscribe','signup-open','signup-closed')"
 CONTACT_SCRIPT = GATE_SCRIPT + "(document.getElementById('enquire'),'/api/contact','contact-open','contact-closed')"
 COPY_SCRIPT = "(function(c){if(navigator.clipboard){c.hidden=false}})(document.getElementById('copylink'))"
@@ -1039,9 +1051,10 @@ def render_subscribe():
 </div>
 <div class="way" id="bycalendar">
 <h3>In your calendar</h3>
-<p class="sub">The days marked High or Medium in the next two weeks, the highest-scoring days of the next four months and every dated rule change, as all-day entries. Your calendar app fetches each new issue by itself, usually within a day. We never see who subscribes.</p>
+<p class="sub">The days marked High or Medium in the next two weeks, every High day of the next four months and every dated rule change, as all-day entries. Your calendar app fetches each new issue by itself, usually within a day. We never see who subscribes.</p>
 <div class="share"><a class="btn" href="webcal://{SITE_HOST}/{CALENDAR_FILE}">Add to my calendar</a><a class="btn ghost" href="/{CALENDAR_FILE}">Download the file</a></div>
-<p class="small muted">In Google Calendar, choose Other calendars, then From URL, and paste <span class="url">{SITE_URL}/{CALENDAR_FILE}</span></p>
+<p class="small muted">On Android the button often does nothing. Open Google Calendar on a computer, choose Other calendars, then From URL, and paste this address. The calendar then shows on your phone too.</p>
+<p class="small"><span class="url">{SITE_URL}/{CALENDAR_FILE}</span> <button class="btn ghost copy" type="button" id="copycal" data-url="{SITE_URL}/{CALENDAR_FILE}" hidden>Copy address</button></p>
 </div>
 </div>
 </section><script>{SIGNUP_SCRIPT}</script>"""
@@ -1434,7 +1447,7 @@ def calendar_entries(ctx):
     fortnight above Low, the far-off High days, and each rule change that has
     a day to sit on."""
     entries = []
-    for f in ctx["days"] + ctx["beyond"]:
+    for f in ctx["days"] + ctx["far_high"]:
         if f["to_jb"] == LOW and f["to_sg"] == LOW:
             continue
         text = f"{'; '.join(f['why'])}. A calendar rule sets the level and measures no traffic. {SITE_URL}/#method"
@@ -1520,7 +1533,7 @@ def build_site(live):
     sg_ph, my_ph, sources = live["holidays"]
     days, beyond = forecast(sg_ph, my_ph)
     folder_rel = f"issues/{TODAY.isoformat()}"
-    ctx = dict(number=number, days=days, beyond=beyond, glance=glance(sg_ph, my_ph), holidays=holidays_ahead(sg_ph, my_ph, sources),
+    ctx = dict(number=number, days=days, beyond=beyond, glance=glance(sg_ph, my_ph), far_high=high_days_beyond(sg_ph, my_ph), holidays=holidays_ahead(sg_ph, my_ph, sources),
                advisories=advisories_now(), rules=rule_groups(), fx=live["fx"], cams=live["cams"], stamp=live["stamp"], folder_rel=folder_rel)
     g = ctx["glance"]
 

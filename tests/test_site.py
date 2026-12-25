@@ -107,6 +107,25 @@ class Calendar(Built):
         for f in low:
             self.assertEqual(self.event_on(f["date"].strftime("%Y%m%d"), "Causeway:"), [])
 
+    def test_every_far_off_high_day_has_an_entry_however_many_there_are(self):
+        sg, my, _ = live()["holidays"]
+        ranges, advisories = build.school_ranges(), build.advisory_ranges()
+        far = [self.today + dt.timedelta(days=i) for i in range(build.WINDOW_DAYS + 1, build.LOOKAHEAD_DAYS + 1)]
+        high = [d for d in far if build.HIGH in (lambda f: (f["to_jb"], f["to_sg"]))(build.risk_day(d, sg, my, ranges, advisories))]
+        self.assertGreater(len(high), build.BEYOND_MAX)
+        for d in high:
+            self.assertEqual(len(self.event_on(d.strftime("%Y%m%d"), "Causeway:")), 1, d)
+
+    def test_the_card_says_how_to_add_the_calendar_on_android(self):
+        box = self.home[self.home.index('id="bycalendar"'):self.home.index('id="fortnight"')]
+        self.assertIn("On Android the button often does nothing", box)
+        self.assertIn('id="copycal" data-url="https://causeway-weekly.vercel.app/calendar.ics"', box)
+        self.assertIn("every High day of the next four months", box)
+
+    def test_the_form_is_held_until_the_host_answers(self):
+        self.assertIn("hold(true);fetch(u)", build.GATE_SCRIPT)
+        self.assertIn(".then(function(){hold(false)})", build.GATE_SCRIPT)
+
     def test_a_dated_rule_change_is_an_entry_with_its_source(self):
         (event,) = self.event_on("20270101", "Rule change: Singapore VEP rises")
         self.assertIn("https://www.lta.gov.sg/", event["DESCRIPTION"])

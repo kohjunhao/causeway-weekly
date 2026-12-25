@@ -67,6 +67,14 @@ test('a GET says sign-up is open when storage and mail are set up', async () => 
   const res = await world().call('subscribe', { method: 'GET' });
   assert.equal(res.statusCode, 200);
   assert.deepEqual(res.body, { ok: true, open: true });
+  assert.equal(res.headers['cache-control'], 'public, max-age=300');
+});
+
+test('the page for a closed sign-up promises of the calendar only what it carries', async () => {
+  const res = await world({ deps: { mailer: null } }).call('subscribe', { body: 'email=a%40b.co', headers: { 'content-type': 'application/x-www-form-urlencoded' } });
+  assert.equal(res.statusCode, 503);
+  assert.doesNotMatch(res.body, /Both carry every issue/);
+  assert.match(res.body, /calendar<\/a> for the risk days and rule changes/);
 });
 
 test('a GET says sign-up is closed when mail is not set up, and saves nothing', async () => {

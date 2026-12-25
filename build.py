@@ -60,6 +60,9 @@ SG_ICS = "https://calendar.google.com/calendar/ical/en.singapore%23holiday%40gro
 MY_ICS = "https://calendar.google.com/calendar/ical/en.malaysia%23holiday%40group.v.calendar.google.com/public/basic.ics"
 GOOGLE_CALENDAR_PAGE = "https://calendar.google.com/calendar/embed?src=en.{}%23holiday%40group.v.calendar.google.com"
 STATS_PATH = "/api/stats"
+CALENDAR_FILE = "calendar.ics"
+CALENDAR_LINE_BYTES = 75
+CALENDAR_REFRESH = "PT12H"
 LIVE_ARCHIVE_PATH = "/issues/issues.json"
 # A fact whose sources are all outside these hosts is known only from the
 # news, and the page presents it as reported.
@@ -729,6 +732,9 @@ form.sub{display:grid;gap:10px;margin:12px 0 0}form.stack{display:grid;gap:14px;
 .msg{font-size:15px;font-weight:600;line-height:1.5;margin:10px 0 0;min-height:4.5em}.msg.short{min-height:3em}
 #copylink{min-width:136px}
 .share{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.follow{display:grid;gap:22px}.way h3{margin:0 0 8px}.way .sub{margin:0 0 4px}.way .share{margin:12px 0 10px}.way .small{margin:0}
+.way+.way{border-top:1px solid var(--line);padding-top:20px}.email-closed #byemail{order:2;border-top:1px solid var(--line);padding-top:20px}.email-closed #bycalendar{border-top:0;padding-top:0}
+.closed{margin:0;max-width:60ch}.url{font-weight:700;color:var(--ink);overflow-wrap:anywhere}
 .oneline{font-size:21px;font-weight:800;margin:6px 0;letter-spacing:-.01em}
 .cams{display:grid;gap:12px}.cam{margin:0}.cam img{border-radius:10px;border:1px solid var(--line)}.cam figcaption{font-size:13.5px;color:var(--muted);margin-top:4px}
 .slot{border:2px dashed #b9b4a3;border-radius:14px;padding:16px;background:var(--soft)}.slot p{margin:0}.slot .tag+p{margin-top:6px}
@@ -748,7 +754,7 @@ table.method td.n{white-space:nowrap;font-weight:800;font-variant-numeric:tabula
 footer{border-top:1px solid var(--line);margin-top:56px;padding:24px 0 44px;color:var(--muted);font-size:14.5px;background:var(--card)}
 footer p{max-width:72ch}footer nav{margin-bottom:6px}
 @media(min-width:560px){h1{font-size:34px;margin-top:26px}p.lead{font-size:18px}nav{gap:0 18px}nav a{font-size:15px}form.sub{grid-template-columns:1fr auto;align-items:end}.msg{min-height:3em}.cams{grid-template-columns:1fr 1fr}.card{padding:22px}.board{padding:26px 24px 22px}}
-@media(min-width:860px){.rules{grid-template-columns:1fr 1fr}}
+@media(min-width:860px){.rules{grid-template-columns:1fr 1fr}.follow{grid-template-columns:1fr 1fr;gap:32px}.way+.way,.email-closed #byemail{border-top:0;padding-top:0}}
 @media(min-width:960px){.msg,.msg.short{min-height:1.5em}.top-grid{grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:start}h1{font-size:46px}.board h2{font-size:34px}}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 """
@@ -776,7 +782,7 @@ SCRIPT = """
   }
   wire('subform','submsg','/api/subscribe',
     'Check your inbox. If that address can receive mail, a link to confirm is on its way.',
-    'Email sign-up is not switched on yet. Use the RSS feed for now.',
+    'The Sunday email is not open yet. Nothing was saved. Add the calendar or use the RSS feed until it opens.',
     'That email address did not go through. Check it and try again.');
   wire('contactform','contactmsg','/api/contact',
     'Sent. You will get a reply at the address you gave.',
@@ -793,6 +799,9 @@ SCRIPT = """
 # draws the page, so nothing below them moves. At the end of the page they
 # would run after a slow connection had already drawn the top.
 STALE_SCRIPT = "(function(s){if(Date.now()>new Date(s.getAttribute('data-last')+'T23:59:59+08:00').getTime()){s.hidden=false}})(document.getElementById('stale'))"
+# Asks the host whether sign-up can work. When it can't, the form gives way to
+# a plain sentence and the calendar moves up to first place.
+SIGNUP_SCRIPT = "(function(s){if(!window.fetch){return}fetch('/api/subscribe').then(function(r){return r.json()}).then(function(j){if(j&&j.open===false){s.classList.add('email-closed');document.getElementById('signup-open').hidden=true;document.getElementById('signup-closed').hidden=false}}).catch(function(){})})(document.getElementById('subscribe'))"
 COPY_SCRIPT = "(function(c){if(navigator.clipboard){c.hidden=false}})(document.getElementById('copylink'))"
 
 ICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b5a3c'/%3E%3Crect x='3.5' y='3.5' width='25' height='25' rx='4.5' fill='none' stroke='%23fff' stroke-width='1.6'/%3E%3Cpath d='M8 20h16' stroke='%23f2c230' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M8 13h16' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E"
@@ -817,6 +826,7 @@ def page(title, body, description, path, image=None, json_ld=None, index=True):
 <title>{esc(title)}</title><meta name="description" content="{esc(description)}">{robots}
 <link rel="canonical" href="{url}">
 <link rel="alternate" type="application/rss+xml" title="{SITE_NAME}" href="{SITE_URL}/feed.xml">
+<link rel="alternate" type="text/calendar" title="{SITE_NAME} risk days and rule changes" href="{SITE_URL}/{CALENDAR_FILE}">
 <meta property="og:site_name" content="{SITE_NAME}"><meta property="og:type" content="article"><meta property="og:url" content="{url}">
 <meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(description)}">{image_tags}
 <meta name="theme-color" content="#0b5a3c"><link rel="icon" href="{ICON}">{ld}
@@ -829,7 +839,7 @@ def page(title, body, description, path, image=None, json_ld=None, index=True):
 {body}
 </main>
 <footer><div class="wrap">
-<nav aria-label="Footer"><a href="/#method">How the risk level works</a><a href="/privacy">Privacy</a><a href="/sponsor">Sponsor</a><a href="/feed.xml">RSS</a><a href="{REPO_URL}">Source code</a></nav>
+<nav aria-label="Footer"><a href="/#method">How the risk level works</a><a href="/privacy">Privacy</a><a href="/sponsor">Sponsor</a><a href="/#subscribe">Calendar</a><a href="/feed.xml">RSS</a><a href="{REPO_URL}">Source code</a></nav>
 <p>A script builds {SITE_NAME} every Sunday at 6 pm Singapore time from LTA traffic cameras, official holiday and school calendars, and dated government and news releases. Nobody edits an issue before it goes out, so check anything you plan a trip around against the linked source.</p>
 <p>The risk level is a calendar rule. It doesn't measure traffic and it doesn't give queue times. For the live picture, use <a href="{LIVE_CAMERAS_URL}">LTA's checkpoint cameras</a>.</p>
 </div></footer>
@@ -988,14 +998,28 @@ def render_share(ctx):
 def render_subscribe():
     limits = js_limits()
     return f"""<section class="card" id="subscribe" aria-labelledby="subscribe-h" style="margin-top:28px">
-<h2 id="subscribe-h">Get it by email every Sunday evening</h2>
+<h2 id="subscribe-h">Get the next issue without checking back</h2>
+<div class="follow">
+<div class="way" id="byemail">
+<h3>By email, every Sunday evening</h3>
+<div id="signup-open">
 <p class="sub">We send a link first and add you only after you confirm it, within {limits['CONFIRM_LINK_HOURS']} hours. Every issue has a one-click unsubscribe link. <a href="/privacy">What we store</a>.</p>
 <form class="sub" id="subform" method="post" action="/api/subscribe">
 <div><label for="email">Email address</label><input type="email" id="email" name="email" required autocomplete="email" inputmode="email" maxlength="{limits['MAX_EMAIL_CHARS']}"></div>
 <button type="submit">Send me the link</button>
 </form>
 <p class="msg" id="submsg" role="status" aria-live="polite"></p>
-</section>"""
+</div>
+<p class="closed" id="signup-closed" hidden>The Sunday email isn't open yet, so there's no form to fill in. Until it opens, the calendar carries the risk days and rule changes, and the <a href="/feed.xml">RSS feed</a> carries every issue.</p>
+</div>
+<div class="way" id="bycalendar">
+<h3>In your calendar</h3>
+<p class="sub">The days marked High or Medium in the next two weeks, the highest-scoring days of the next four months and every dated rule change, as all-day entries. Your calendar app fetches each new issue by itself, usually within a day. We never see who subscribes.</p>
+<div class="share"><a class="btn" href="webcal://{SITE_HOST}/{CALENDAR_FILE}">Add to my calendar</a><a class="btn ghost" href="/{CALENDAR_FILE}">Download the file</a></div>
+<p class="small muted">In Google Calendar, choose Other calendars, then From URL, and paste <span class="url">{SITE_URL}/{CALENDAR_FILE}</span></p>
+</div>
+</div>
+</section><script>{SIGNUP_SCRIPT}</script>"""
 
 
 def issue_sections(ctx):
@@ -1260,7 +1284,7 @@ def write_privacy_page():
 <p class="lead">Short version: your email address if you sign up, and nothing else that names you. This page lists every record the site's code writes. Last revised {fmt(TODAY)} {TODAY.year}.</p>
 
 <h2>If you only read the site</h2>
-<p>The pages set no cookies and load no analytics, adverts, fonts or scripts from anyone else. The camera photos are copies saved on this site, so your browser doesn't contact LTA. Our hosting provider keeps its own short-term access logs, which include IP addresses, as every web host does. We don't copy or analyse them.</p>
+<p>The pages set no cookies and load no analytics, adverts, fonts or scripts from anyone else. The camera photos are copies saved on this site, so your browser doesn't contact LTA. Our hosting provider keeps its own short-term access logs, which include IP addresses, as every web host does. We don't copy or analyse them. The calendar file works the same way: your calendar app fetches it as a browser fetches a page, and we keep no list of who subscribes.</p>
 
 <h2>If you sign up for the email</h2>
 <ul class="facts">
@@ -1350,6 +1374,70 @@ def write_feed(manifest):
 {''.join(items)}</channel></rss>""")
 
 
+def ics_text(value):
+    """Escape a value for a calendar file (RFC 5545, section 3.3.11)."""
+    return str(value).replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\n", "\\n")
+
+
+def ics_fold(line):
+    """Split one line so no piece is longer than 75 bytes. A continuation
+    starts with a space, and a letter of several bytes is never cut in two."""
+    pieces, piece, size = [], "", 0
+    for ch in line:
+        width = len(ch.encode())
+        if size + width > CALENDAR_LINE_BYTES:
+            pieces.append(piece)
+            piece, size = " ", 1
+        piece += ch
+        size += width
+    return pieces + [piece]
+
+
+def calendar_summary(f):
+    if f["to_jb"] == f["to_sg"]:
+        return f"Causeway: {f['to_jb']} jam risk both ways"
+    return f"Causeway: {f['to_jb']} jam risk to JB, {f['to_sg']} to Singapore"
+
+
+def calendar_entries(ctx):
+    """(id, date, title, text) for each all-day entry: every day of the
+    fortnight above Low, the far-off High days, and each rule change that has
+    a day to sit on."""
+    entries = []
+    for f in ctx["days"] + ctx["beyond"]:
+        if f["to_jb"] == LOW and f["to_sg"] == LOW:
+            continue
+        text = f"{'; '.join(f['why'])}. A calendar rule sets the level and measures no traffic. {SITE_URL}/#method"
+        entries.append((f"risk-{f['date'].isoformat()}", f["date"], calendar_summary(f), text))
+    ahead, _, later = ctx["rules"]
+    for r in ahead + later:
+        if r.get("month_only"):
+            continue
+        links = " ".join(x["source"] for x in [r] + r.get("also", []))
+        text = f"{r['body']}\n\n{source_label(r)} {source_text(r)}: {links}"
+        slug = re.sub(r"[^a-z0-9]+", "-", r["title"].lower()).strip("-")
+        entries.append((f"rule-{r['date']}-{slug}", r["when"], f"Rule change: {r['title']}", text))
+    return entries
+
+
+def write_calendar(ctx):
+    """A calendar a reader subscribes to once. Each build rewrites it, and an
+    entry keeps its id from build to build, so a calendar app updates the
+    entry it has instead of adding a second one."""
+    stamp = TODAY.strftime("%Y%m%dT100000Z")
+    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", f"PRODID:-//{SITE_NAME}//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+             f"X-WR-CALNAME:{ics_text(SITE_NAME)}",
+             "X-WR-CALDESC:" + ics_text("Jam risk days on the Johor to Singapore Causeway and dated rule changes, from a calendar rule."),
+             f"REFRESH-INTERVAL;VALUE=DURATION:{CALENDAR_REFRESH}", f"X-PUBLISHED-TTL:{CALENDAR_REFRESH}"]
+    for uid, date, title, text in calendar_entries(ctx):
+        lines += ["BEGIN:VEVENT", f"UID:{uid}@{SITE_HOST}", f"DTSTAMP:{stamp}",
+                  f"DTSTART;VALUE=DATE:{date.strftime('%Y%m%d')}", f"DTEND;VALUE=DATE:{(date + dt.timedelta(days=1)).strftime('%Y%m%d')}",
+                  f"SUMMARY:{ics_text(title)}", f"DESCRIPTION:{ics_text(text)}", "TRANSP:TRANSPARENT", "END:VEVENT"]
+    lines.append("END:VCALENDAR")
+    folded = [piece for line in lines for piece in ics_fold(line)]
+    (PUBLIC / CALENDAR_FILE).write_bytes(("\r\n".join(folded) + "\r\n").encode())
+
+
 def write_sitemap(manifest):
     urls = [f"{SITE_URL}/", f"{SITE_URL}/sponsor", f"{SITE_URL}/privacy"] + [f"{SITE_URL}/issues/{m['date']}" for m in manifest]
     body = "".join(f"<url><loc>{u}</loc></url>" for u in urls)
@@ -1430,6 +1518,7 @@ def build_site(live):
 
     retire_legacy_links()
     write_feed(manifest)
+    write_calendar(ctx)
     write_sitemap(manifest)
     write_index(manifest, ctx, sections, summary, image)
     write_sponsor_page(manifest, live.get("readers"))

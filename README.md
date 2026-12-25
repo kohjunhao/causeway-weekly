@@ -39,7 +39,14 @@ A fact with no source on a `.gov.sg` or `.gov.my` site is known only from the ne
 
 To fix a fact, edit the entry, set `checked` to the day you read the source, and rebuild.
 
+## Calendar
+
+Each build writes `public/calendar.ics`: one all-day entry for every day of the next two weeks above Low, for the far-off High days, and for each rule change that has a date. A reader subscribes once from the home page (`webcal://` link) and their calendar app fetches each new build. An entry's id is its date, or its date and title for a rule, so a rebuild updates entries in place. It needs no settings and no account, so it works while email sign-up is closed.
+
 ## Email sign-up
+
+`GET /api/subscribe` answers `{"ok": true, "open": true}` when storage, the mail key, the sender and the signing secret are all set, and `"open": false` otherwise. The home page asks it on load. While sign-up is closed, the form is replaced by a sentence that says so and the calendar moves to first place. `SIGNUP=off node dev.js` shows that state locally.
+
 
 1. A reader types an address. `api/subscribe.js` saves it as pending and emails a signed link that works for 48 hours.
 2. Opening the link shows a button. Pressing it confirms the address. Opening alone confirms nothing, so a mail scanner can't sign anyone up.

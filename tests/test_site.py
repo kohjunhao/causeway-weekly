@@ -73,6 +73,68 @@ class Built(unittest.TestCase):
         return {p.name: p.read_text() for p in self.out.rglob("*") if p.suffix in {".html", ".md", ".xml", ".txt"}}
 
 
+class Calendar(Built):
+    """The calendar file a reader subscribes to in place of the email."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.raw = (cls.out / "calendar.ics").read_bytes()
+        unfolded = cls.raw.decode().replace("\r\n ", "")
+        cls.events = [dict(line.split(":", 1) for line in block.strip().split("\r\n") if ":" in line)
+                      for block in unfolded.split("BEGIN:VEVENT")[1:]]
+
+    def event_on(self, day, prefix):
+        return [e for e in self.events if e["DTSTART;VALUE=DATE"] == day and e["SUMMARY"].startswith(prefix)]
+
+    def test_every_line_ends_in_crlf_and_fits_in_75_bytes(self):
+        self.assertTrue(self.raw.startswith(b"BEGIN:VCALENDAR\r\nVERSION:2.0\r\n"))
+        self.assertTrue(self.raw.endswith(b"END:VCALENDAR\r\n"))
+        self.assertNotRegex(self.raw.replace(b"\r\n", b""), rb"[\r\n]")
+        for line in self.raw.split(b"\r\n"):
+            self.assertLessEqual(len(line), 75, line)
+
+    def test_a_high_day_is_an_all_day_entry_with_its_reasons(self):
+        (event,) = self.event_on("20261226", "Causeway")
+        self.assertEqual(event["SUMMARY"], "Causeway: High jam risk both ways")
+        self.assertEqual(event["DTEND;VALUE=DATE"], "20261227")
+        self.assertIn("ICA expects heavy traffic", event["DESCRIPTION"])
+        self.assertIn("Saturday\\, first day of the weekend", event["DESCRIPTION"])
+
+    def test_a_low_day_gets_no_entry(self):
+        low = [f for f in build.forecast(*live()["holidays"][:2])[0] if f["to_jb"] == build.LOW and f["to_sg"] == build.LOW]
+        self.assertTrue(low)
+        for f in low:
+            self.assertEqual(self.event_on(f["date"].strftime("%Y%m%d"), "Causeway:"), [])
+
+    def test_a_dated_rule_change_is_an_entry_with_its_source(self):
+        (event,) = self.event_on("20270101", "Rule change: Singapore VEP rises")
+        self.assertIn("https://www.lta.gov.sg/", event["DESCRIPTION"])
+
+    def test_a_rule_known_only_from_the_news_says_so(self):
+        (event,) = self.event_on("20270104", "Rule change: Singapore cars with unpaid JPJ summonses")
+        self.assertIn("Reported by Bernama", event["DESCRIPTION"])
+
+    def test_each_entry_has_its_own_id_that_stays_the_same_between_builds(self):
+        ids = [e["UID"] for e in self.events]
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertIn("risk-2026-12-26@causeway-weekly.vercel.app", ids)
+
+    def test_the_home_page_offers_the_calendar_beside_the_email_form(self):
+        box = self.home[self.home.index('id="subscribe"'):self.home.index('id="fortnight"')]
+        self.assertIn('href="webcal://causeway-weekly.vercel.app/calendar.ics"', box)
+        self.assertIn('href="/calendar.ics"', box)
+
+    def test_a_closed_sign_up_has_words_ready_that_point_to_the_calendar_and_the_feed(self):
+        box = self.home[self.home.index('id="subscribe"'):self.home.index('id="fortnight"')]
+        closed = box[box.index('id="signup-closed"'):]
+        closed = closed[:closed.index("</p>")]
+        self.assertIn("hidden", closed[:40])
+        self.assertIn("isn't open yet", closed)
+        self.assertIn('href="/feed.xml"', closed)
+        self.assertIn("fetch('/api/subscribe')", box)
+
+
 class HomePage(Built):
     def test_the_top_answers_for_the_christmas_long_weekend(self):
         self.assertIn("This long weekend<span>Fri 25 to Sun 27 Dec</span>", self.home)

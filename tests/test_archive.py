@@ -25,8 +25,7 @@ class StaleCheckout(unittest.TestCase):
     def test_it_names_the_published_issues_a_checkout_lacks(self):
         self.assertEqual(build.missing_from_checkout(BEHIND, LIVE), ["2026-11-09", "2026-12-20"])
         self.assertEqual(build.missing_from_checkout(LIVE, LIVE), [])
-
-    def test_a_checkout_ahead_of_the_live_site_is_fine(self):
+        # A checkout ahead of the live site lacks nothing.
         self.assertEqual(build.missing_from_checkout(LIVE, BEHIND), [])
 
     def test_a_build_from_a_checkout_that_is_behind_stops_before_numbering_anything(self):

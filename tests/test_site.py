@@ -37,29 +37,37 @@ def live(readers=None, today=D(2026, 12, 24)):
 
 
 class Built(unittest.TestCase):
+    """One build per class, shared by its tests.
+
+    The tests only read the built folder. A test that writes into it needs a
+    class, and so a build, of its own.
+    """
+
     today = D(2026, 12, 24)
     readers = None
     old_issue = None
 
-    def setUp(self):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
         tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(tmp.cleanup)
-        self.out = Path(tmp.name) / "public"
-        (self.out / "issues").mkdir(parents=True)
-        if self.old_issue:
-            (self.out / "issues" / "2026-11-02.html").write_text(self.old_issue)
-        for name, value in (("PUBLIC", self.out), ("ISSUES", self.out / "issues"), ("EMAIL_OUT", Path(tmp.name) / "email"), ("TODAY", self.today)):
+        cls.addClassCleanup(tmp.cleanup)
+        cls.out = Path(tmp.name) / "public"
+        (cls.out / "issues").mkdir(parents=True)
+        if cls.old_issue:
+            (cls.out / "issues" / "2026-11-02.html").write_text(cls.old_issue)
+        for name, value in (("PUBLIC", cls.out), ("ISSUES", cls.out / "issues"), ("EMAIL_OUT", Path(tmp.name) / "email"), ("TODAY", cls.today)):
             patcher = mock.patch.object(build, name, value)
             patcher.start()
-            self.addCleanup(patcher.stop)
-        build.build_site(live(self.readers, self.today))
-        self.home = (self.out / "index.html").read_text()
-        self.issue = (self.out / "issues" / f"{self.today.isoformat()}.html").read_text()
-        self.sponsor = (self.out / "sponsor.html").read_text()
-        self.privacy = (self.out / "privacy.html").read_text()
-        self.email_html = (Path(tmp.name) / "email" / "latest.html").read_text()
-        self.email_text = (Path(tmp.name) / "email" / "latest.txt").read_text()
-        self.email_meta = json.loads((Path(tmp.name) / "email" / "latest.json").read_text())
+            cls.addClassCleanup(patcher.stop)
+        build.build_site(live(cls.readers, cls.today))
+        cls.home = (cls.out / "index.html").read_text()
+        cls.issue = (cls.out / "issues" / f"{cls.today.isoformat()}.html").read_text()
+        cls.sponsor = (cls.out / "sponsor.html").read_text()
+        cls.privacy = (cls.out / "privacy.html").read_text()
+        cls.email_html = (Path(tmp.name) / "email" / "latest.html").read_text()
+        cls.email_text = (Path(tmp.name) / "email" / "latest.txt").read_text()
+        cls.email_meta = json.loads((Path(tmp.name) / "email" / "latest.json").read_text())
 
     def every_page(self):
         return {p.name: p.read_text() for p in self.out.rglob("*") if p.suffix in {".html", ".md", ".xml", ".txt"}}
@@ -321,6 +329,7 @@ class PrivacyPage(Built):
             f"at {limits['MAIL_PER_ADDRESS_MAX']} a day",
             f"older than {limits['RATE_KEEP_DAYS']} days",
             f"for {limits['CONTACT_IP_WINDOW_MINUTES']} minutes",
+            f"wrong owner keys per connection for {limits['OWNER_FAIL_WINDOW_MINUTES']} minutes",
         ):
             self.assertIn(phrase, self.privacy)
         self.assertEqual(limits["CONFIRM_LINK_HOURS"], 48)
@@ -336,17 +345,11 @@ class PrivacyPage(Built):
         self.assertIn(f"up to {limits['PENDING_KEEP_DAYS'] + 7} days after your latest request", self.privacy)
         self.assertIn(f"up to {limits['RATE_KEEP_DAYS'] + 7} days", self.privacy)
 
-    def test_it_covers_addresses_typed_in_before_confirmation_existed(self):
+    def test_it_covers_old_addresses_and_everyone_who_handles_the_list(self):
         self.assertIn("before the confirmation step existed", self.privacy)
         self.assertIn("We send those addresses nothing", self.privacy)
-
-    def test_it_names_everyone_who_handles_the_list(self):
         self.assertIn("our code host", self.privacy)
         self.assertIn("keeps its own delivery records", self.privacy)
-
-    def test_it_mentions_the_owner_key_counter(self):
-        limits = build.js_limits()
-        self.assertIn(f"wrong owner keys per connection for {limits['OWNER_FAIL_WINDOW_MINUTES']} minutes", self.privacy)
 
     def test_the_pages_load_nothing_from_another_site(self):
         for name in ("index.html", "sponsor.html", "privacy.html", "owner.html"):

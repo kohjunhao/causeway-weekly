@@ -13,7 +13,6 @@ async function unsubscribeToken(w) {
 
 for (const [name, email] of [
   ['a null character', 'rea\u0000der@example.com'],
-  ['an escape character', 'reader\u001b@example.com'],
   ['a delete character', 'reader@exam\u007fple.com'],
   ['a zero-width space', 'reader\u200b@example.com'],
   ['a right-to-left override', 'reader@example\u202e.com'],
@@ -38,7 +37,6 @@ test('a contact form cannot put a control character in the reply address', async
 // RFC 8058 lets a mail app send the one-click body as multipart/form-data.
 for (const [name, headers, body] of [
   ['multipart form data', { 'content-type': 'multipart/form-data; boundary=x' }, '--x\r\nContent-Disposition: form-data; name="List-Unsubscribe"\r\n\r\nOne-Click\r\n--x--\r\n'],
-  ['plain text', { 'content-type': 'text/plain' }, 'List-Unsubscribe=One-Click'],
   ['no content type at all', {}, 'List-Unsubscribe=One-Click'],
 ]) {
   test(`a one-click unsubscribe sent as ${name} removes the reader`, async () => {

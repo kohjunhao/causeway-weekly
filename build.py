@@ -553,6 +553,27 @@ def weekend_name(g):
     return "This long weekend" if g["long"] else "This weekend"
 
 
+def quiet_days_line(days):
+    """The days whose worse direction is lowest, as runs of dates: 'Tue 5 to
+    Thu 7 Jan, Low both ways.' A reader who can move the trip wants these."""
+    def worse(f):
+        return max(f["to_jb"], f["to_sg"], key=LEVEL_ORDER.get)
+
+    best = min((worse(f) for f in days), key=LEVEL_ORDER.get)
+    if best == HIGH:
+        return "No day is below High in both directions."
+    runs = []
+    for f in days:
+        if worse(f) != best:
+            continue
+        if runs and (f["date"] - runs[-1][1]).days == 1:
+            runs[-1][1] = f["date"]
+        else:
+            runs.append([f["date"], f["date"]])
+    tail = "Low both ways" if best == LOW else "Medium at most"
+    return f"{join_and(span(a, b) for a, b in runs)}, {tail}."
+
+
 def answer_line(g):
     return f"To JB: {direction_words(g['to_jb'])}. To Singapore: {direction_words(g['to_sg'])}."
 
@@ -704,6 +725,7 @@ table.days tr.why td{border-top:0;padding:3px 0 10px;font-size:14.5px;color:#dce
 .risk{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13.5px;font-weight:800;white-space:nowrap;line-height:1.4;min-width:72px;text-align:center}
 .risk-high{background:var(--high);color:#fff}.risk-medium{background:var(--med);color:var(--med-ink)}.risk-low{color:var(--muted);font-weight:700}
 .board .risk{box-shadow:0 0 0 2px rgba(255,255,255,.9)}.board .risk-low{box-shadow:none;color:#e6f2eb}
+.quiet{margin:0 0 16px;font-size:15.5px;color:#e6f2eb}.quiet b{color:#fff}
 .advice{background:#fff;color:var(--ink);border-radius:12px;padding:12px 14px;margin:16px 0 0;font-size:15.5px}.advice b{display:block;margin:2px 0}
 .board-note{font-size:14px;color:#dcebe3;margin:14px 0 0}.board-note a{color:#fff}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 16px}
@@ -869,6 +891,7 @@ def render_board(ctx):
 <p class="kicker">Jam risk, built {fmt(TODAY)} {TODAY.year}</p>
 <h2 id="glance-h">{weekend_name(g)}<span>{span(g['first'], g['last'])}</span></h2>
 <div class="dirs">{direction("Singapore to Johor Bahru", g["to_jb"])}{direction("Johor Bahru to Singapore", g["to_sg"])}</div>
+<p class="quiet"><b>Lowest risk in the next two weeks:</b> {quiet_days_line(ctx["days"])}</p>
 <table class="days"><thead><tr><th scope="col">Day</th><th scope="col" class="lv">To JB</th><th scope="col" class="lv">To SG</th></tr></thead><tbody>{rows}</tbody></table>
 {advice}
 <p class="board-note">The level comes from the calendar: weekends, public holidays and school holidays on both sides, plus any official traffic advisory. It isn't a queue time. <a href="/#method">See the rule</a> or check <a href="{LIVE_CAMERAS_URL}">LTA's live cameras</a>.</p>

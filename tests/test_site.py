@@ -143,6 +143,19 @@ class HomePage(Built):
         self.assertRegex(board, r"Johor Bahru to Singapore</span><span class=\"risk risk-high\">High</span><span class=\"when\">on Fri 25 Dec, Sat 26 Dec and Sun 27 Dec")
         self.assertIn("Christmas Day in Singapore and Johor", board)
 
+    def test_the_board_names_the_lowest_risk_days_of_the_fortnight(self):
+        board = self.home[self.home.index('class="board"'):self.home.index("</section>")]
+        self.assertIn('<p class="quiet"><b>Lowest risk in the next two weeks:</b> Tue 5 to Thu 7 Jan, Low both ways.</p>', board)
+
+    def test_quiet_days_are_grouped_into_runs_and_need_both_directions_low(self):
+        def day(n, jb, sg):
+            return {"date": D(2027, 3, n), "to_jb": jb, "to_sg": sg}
+        L, M, H = build.LOW, build.MEDIUM, build.HIGH
+        days = [day(1, L, L), day(2, L, L), day(3, H, L), day(4, L, L), day(5, M, M)]
+        self.assertEqual(build.quiet_days_line(days), "Mon 1 to Tue 2 Mar and Thu 4 Mar, Low both ways.")
+        self.assertEqual(build.quiet_days_line([day(5, M, L), day(6, H, M)]), "Fri 5 Mar, Medium at most.")
+        self.assertEqual(build.quiet_days_line([day(6, H, M), day(7, M, H)]), "No day is below High in both directions.")
+
     def test_the_risk_level_is_explained_as_a_calendar_rule_next_to_the_answer(self):
         board = self.home[self.home.index('class="board"'):self.home.index("</section>")]
         self.assertIn("plus any official traffic advisory. It isn't a queue time.", board)

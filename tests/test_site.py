@@ -132,7 +132,13 @@ class Calendar(Built):
         self.assertIn("hidden", closed[:40])
         self.assertIn("isn't open yet", closed)
         self.assertIn('href="/feed.xml"', closed)
-        self.assertIn("fetch('/api/subscribe')", box)
+        self.assertIn("fetch(u)", box)
+        self.assertIn("'/api/subscribe','signup-open','signup-closed'", box)
+
+    def test_a_closed_enquiry_form_has_words_ready_on_the_sponsor_page(self):
+        box = self.sponsor[self.sponsor.index('id="enquire"'):]
+        self.assertRegex(box, r'<p class="closed" id="contact-closed" hidden>The enquiry form isn\'t open yet')
+        self.assertIn("'/api/contact','contact-open','contact-closed'", box)
 
 
 class HomePage(Built):

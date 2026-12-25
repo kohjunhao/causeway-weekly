@@ -823,7 +823,9 @@ SCRIPT = """
 STALE_SCRIPT = "(function(s){if(Date.now()>new Date(s.getAttribute('data-last')+'T23:59:59+08:00').getTime()){s.hidden=false}})(document.getElementById('stale'))"
 # Asks the host whether sign-up can work. When it can't, the form gives way to
 # a plain sentence and the calendar moves up to first place.
-SIGNUP_SCRIPT = "(function(s){if(!window.fetch){return}fetch('/api/subscribe').then(function(r){return r.json()}).then(function(j){if(j&&j.open===false){s.classList.add('email-closed');document.getElementById('signup-open').hidden=true;document.getElementById('signup-closed').hidden=false}}).catch(function(){})})(document.getElementById('subscribe'))"
+GATE_SCRIPT = "(function(s,u,a,b){if(!window.fetch){return}fetch(u).then(function(r){return r.json()}).then(function(j){if(j&&j.open===false){s.classList.add('email-closed');document.getElementById(a).hidden=true;document.getElementById(b).hidden=false}}).catch(function(){})})"
+SIGNUP_SCRIPT = GATE_SCRIPT + "(document.getElementById('subscribe'),'/api/subscribe','signup-open','signup-closed')"
+CONTACT_SCRIPT = GATE_SCRIPT + "(document.getElementById('enquire'),'/api/contact','contact-open','contact-closed')"
 COPY_SCRIPT = "(function(c){if(navigator.clipboard){c.hidden=false}})(document.getElementById('copylink'))"
 
 ICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b5a3c'/%3E%3Crect x='3.5' y='3.5' width='25' height='25' rx='4.5' fill='none' stroke='%23fff' stroke-width='1.6'/%3E%3Cpath d='M8 20h16' stroke='%23f2c230' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M8 13h16' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E"
@@ -1282,6 +1284,7 @@ def write_sponsor_page(manifest, readers):
 {render_payment_slot()}
 <section class="card" id="enquire" aria-labelledby="enquire-h" style="margin-top:28px">
 <h2 id="enquire-h">Ask about a date</h2>
+<div id="contact-open">
 <p class="sub">Your message goes straight to the owner's inbox by email. The site doesn't store it and nothing you write here is public.</p>
 <form class="stack" id="contactform" method="post" action="/api/contact">
 <input type="hidden" name="topic" value="sponsor">
@@ -1292,7 +1295,9 @@ def write_sponsor_page(manifest, readers):
 <div><button type="submit">Send enquiry</button></div>
 </form>
 <p class="msg" id="contactmsg" role="status" aria-live="polite"></p>
-</section>
+</div>
+<p class="closed" id="contact-closed" hidden>The enquiry form isn't open yet. Until it opens, no message can be sent from this page.</p>
+</section><script>{CONTACT_SCRIPT}</script>
 </div>"""
     (PUBLIC / "sponsor.html").write_text(page(
         f"Sponsor {SITE_NAME}: one plain-text slot per Sunday issue", body,

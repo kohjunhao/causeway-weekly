@@ -87,3 +87,11 @@ test('sign-up says it is off when storage or mail is not set up', async () => {
   assert.equal(res.statusCode, 503);
   assert.deepEqual(res.body, { ok: false, reason: 'not_configured' });
 });
+
+test('a GET to the contact form says whether a message can be sent', async () => {
+  const open = await world().call('contact', { method: 'GET' });
+  assert.deepEqual(open.body, { ok: true, open: true });
+  const closed = await world({ config: { contactEmail: '' } }).call('contact', { method: 'GET' });
+  assert.equal(closed.statusCode, 200);
+  assert.deepEqual(closed.body, { ok: true, open: false });
+});

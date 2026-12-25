@@ -118,8 +118,12 @@ class HomePage(Built):
 
     def test_a_deadline_is_tagged_until_and_a_start_is_tagged_from(self):
         section = self.home[self.home.index('id="rules"'):self.home.index('id="subscribe"')]
-        self.assertIn('<span class="tag">Until Thursday 31 December 2026</span><b>Last day for the cheaper ERP2 unit for foreign cars</b>', section)
-        self.assertIn('<span class="tag">From Friday 1 January 2027</span><b>Singapore VEP rises to S$50 a day, free days end</b>', section)
+        self.assertIn('<span class="when">Until Thursday 31 December 2026</span><b>Last day for the cheaper ERP2 unit for foreign cars</b>', section)
+        self.assertIn('<span class="when">From Friday 1 January 2027</span><b>Singapore VEP rises to S$50 a day, free days end</b>', section)
+
+    def test_only_a_rule_known_from_the_news_carries_a_tag(self):
+        section = self.home[self.home.index('id="rules"'):self.home.index('id="subscribe"')]
+        self.assertEqual(re.findall(r'<span class="tag">([^<]+)</span>', section), ["News report"])
 
     def test_sign_up_promises_a_confirmation_and_one_click_unsubscribe(self):
         box = self.home[self.home.index('id="subscribe"'):self.home.index('id="fortnight"')]
@@ -190,6 +194,18 @@ class HomePage(Built):
     def test_the_owner_page_explains_a_blocked_connection(self):
         minutes = build.js_limits()["OWNER_FAIL_WINDOW_MINUTES"]
         self.assertIn(f"Too many wrong keys from this connection. Wait {minutes} minutes, then try again.", (self.out / "owner.html").read_text())
+
+    def test_each_archive_row_is_one_link_that_holds_the_title_and_the_summary(self):
+        archive = self.home[self.home.index('<ul class="archive">'):self.home.index('<h2 id="method">')]
+        rows = re.findall(r"<li>(.*?)</li>", archive, re.S)
+        self.assertEqual(len(rows), 1)
+        for row in rows:
+            self.assertRegex(row, r'^<a href="/issues/\d{4}-\d{2}-\d{2}"><b>Issue \d+, [^<]+</b><span>[^<]+</span></a>$')
+
+    def test_the_owner_page_shows_its_three_figures_before_the_count_arrives(self):
+        owner = (self.out / "owner.html").read_text()
+        for label in ("confirmed readers", "waiting to confirm", "old sign-ups never asked to confirm"):
+            self.assertRegex(owner, rf'<div class="figure"><b class="blank" data-figure="\w+"></b><span>{label}</span></div>')
 
     def test_sitemap_and_robots_cover_the_new_pages(self):
         sitemap = (self.out / "sitemap.xml").read_text()

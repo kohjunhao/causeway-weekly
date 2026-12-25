@@ -183,6 +183,11 @@ try {
   const fold = await evaluate(`(() => { const b = (s) => { const e = document.querySelector(s); return e ? Math.round(e.getBoundingClientRect().bottom) : null; }; return { dirs: b('.board .dirs'), h: innerHeight }; })()`);
   if (fold.dirs !== null && fold.dirs <= fold.h) { ok(`360x740: both directions' risk is on the first screen (ends at ${fold.dirs}px of ${fold.h}px)`); } else { fail(`360x740: the risk answer ends at ${fold.dirs}px, below the first screen (${fold.h}px)`); }
 
+  // 2b. every archive row is one link as wide as the row and tall enough to tap
+  const rows = await evaluate(`[...document.querySelectorAll('ul.archive li')].map((li) => { const a = li.querySelector('a'); const l = li.getBoundingClientRect(), r = a.getBoundingClientRect(); return { links: li.querySelectorAll('a').length, short: Math.round(r.height) < 44, narrow: r.width < l.width, lost: Math.round(l.height - r.height) > 1 }; })`);
+  const badRows = rows.filter((r) => r.links !== 1 || r.short || r.narrow || r.lost);
+  if (rows.length && !badRows.length) { ok(`archive: each of the ${rows.length} rows is one link that fills the row`); } else { fail(`archive: ${badRows.length} of ${rows.length} rows are not one full-row link`); }
+
   // 3. keyboard only: sign up from the home page
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
   await go('/');
@@ -201,9 +206,13 @@ try {
   if (unringed.length) { fail('keyboard: no focus ring on ' + unringed.join(' | ')); } else { ok('keyboard: every stop up to the email field shows a focus ring'); }
   await send('Input.insertText', { text: 'commuter@example.com' });
   await shot('keyboard-email-focus-390x844', false);
+  const BELOW = `Math.round(document.getElementById('fortnight').getBoundingClientRect().top + scrollY)`;
+  const belowBefore = await evaluate(BELOW);
   await key('Enter', 'Enter', 13);
   const said = await until(() => evaluate(`(() => { const t = document.getElementById('submsg').textContent; return t && t !== 'Sending...' ? t : null; })()`), 'sign-up reply');
   if (said.startsWith('Check your inbox')) { ok('sign-up by keyboard: page says "' + said + '"'); } else { fail('sign-up said: ' + said); }
+  const pushed = (await evaluate(BELOW)) - belowBefore;
+  if (pushed === 0) { ok('the sign-up reply moves nothing below the form'); } else { fail(`the sign-up reply pushes the page down by ${pushed}px`); }
   await evaluate(`document.getElementById('subscribe').scrollIntoView({ behavior: 'instant' })`);
   await shot('signup-sent-390x844', false);
 
@@ -231,9 +240,13 @@ try {
   await go('/owner');
   await evaluate(`document.getElementById('key').focus()`);
   await send('Input.insertText', { text: 'dev-owner-key' });
+  const FOOT = `Math.round(document.querySelector('footer').getBoundingClientRect().top + scrollY)`;
+  const footBefore = await evaluate(FOOT);
   await key('Enter', 'Enter', 13);
-  const counted = await until(() => evaluate(`(() => { const b = document.querySelector('#ownerout .figure b'); return b ? document.getElementById('ownerout').innerText : null; })()`), 'owner counter');
+  const counted = await until(() => evaluate(`(() => { const f = document.querySelector('#ownerout .figure'); return f.querySelector('b').textContent ? f.innerText : null; })()`), 'owner counter');
   if (/^1\s*\n?\s*confirmed readers/.test(counted)) { ok('owner page shows 1 confirmed reader after typing the key'); } else { fail('owner page said: ' + counted); }
+  const footMoved = (await evaluate(FOOT)) - footBefore;
+  if (footMoved === 0) { ok('the count fills in without moving the page'); } else { fail(`the count moves the footer by ${footMoved}px`); }
   if (consoleErrors.length) { fail('owner page console: ' + consoleErrors.join(' | ')); }
   await shot('owner-counted-390x844', false);
   await go('/owner');

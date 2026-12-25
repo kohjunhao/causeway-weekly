@@ -660,7 +660,7 @@ def sponsor_for(date):
 
 STYLE = """
 :root{--paper:#f6f4ee;--card:#ffffff;--ink:#14201b;--muted:#55615b;--line:#d8d4c7;--sign:#0b5a3c;--sign-deep:#084a31;--lane:#f2c230;
---high:#b42318;--med:#f2c230;--med-ink:#3b2a00;--low:#dcefe3;--low-ink:#0b5a3c;--soft:#fbf9f3}
+--high:#b42318;--med:#f2c230;--med-ink:#3b2a00;--soft:#fbf9f3}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 ui-sans-serif,-apple-system,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif}
 a{color:var(--sign);text-underline-offset:2px}a:hover{color:var(--sign-deep)}
@@ -680,7 +680,7 @@ h2::before{content:"";display:block;width:34px;height:5px;border-radius:3px;back
 h3{font-size:17px;margin:20px 0 4px}
 p.lead{font-size:16.5px;color:#33403a;margin:0 0 6px;max-width:60ch}
 .muted{color:var(--muted)}.small{font-size:14.5px}.sub{color:var(--muted);font-size:15px;margin:-6px 0 12px}
-.kicker{font-size:12.5px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;color:var(--muted);margin:22px 0 0}
+.kicker{font-size:14px;font-weight:700;color:var(--muted);margin:22px 0 0}
 .kicker+h1{margin-top:6px}
 .top-grid{display:grid;gap:22px;margin-top:16px}
 .board{background:var(--sign);color:#fff;border-radius:18px;padding:22px 18px 18px;box-shadow:inset 0 0 0 5px var(--sign),inset 0 0 0 7px rgba(255,255,255,.92),0 14px 26px -18px rgba(8,74,49,.75)}
@@ -693,14 +693,14 @@ p.lead{font-size:16.5px;color:#33403a;margin:0 0 6px;max-width:60ch}
 .dir{background:rgba(255,255,255,.11);border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:3px 10px;align-items:center}
 .dir .route{font-weight:800;font-size:16.5px}.dir .when{grid-column:1/-1;font-size:15.5px;color:#e6f2eb}
 table.days{width:100%;border-collapse:collapse;font-size:15.5px}
-table.days thead th{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:#cfe6d9;font-weight:700;padding:0 0 6px}
+table.days thead th{font-size:13.5px;color:#cfe6d9;font-weight:700;padding:0 0 6px}
 table.days th{text-align:left}
 table.days tbody th,table.days td{padding:10px 0 0;border-top:1px solid rgba(255,255,255,.24);vertical-align:middle}
 table.days .lv{text-align:center;width:86px}
 table.days tr.why td{border-top:0;padding:3px 0 10px;font-size:14.5px;color:#dcebe3}
-.risk{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13.5px;font-weight:800;white-space:nowrap;line-height:1.4}
-.risk-high{background:var(--high);color:#fff}.risk-medium{background:var(--med);color:var(--med-ink)}.risk-low{background:var(--low);color:var(--low-ink)}
-.board .risk{box-shadow:0 0 0 2px rgba(255,255,255,.9)}
+.risk{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13.5px;font-weight:800;white-space:nowrap;line-height:1.4;min-width:72px;text-align:center}
+.risk-high{background:var(--high);color:#fff}.risk-medium{background:var(--med);color:var(--med-ink)}.risk-low{color:var(--muted);font-weight:700}
+.board .risk{box-shadow:0 0 0 2px rgba(255,255,255,.9)}.board .risk-low{box-shadow:none;color:#e6f2eb}
 .advice{background:#fff;color:var(--ink);border-radius:12px;padding:12px 14px;margin:16px 0 0;font-size:15.5px}.advice b{display:block;margin:2px 0}
 .board-note{font-size:14px;color:#dcebe3;margin:14px 0 0}.board-note a{color:#fff}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 16px}
@@ -709,10 +709,11 @@ ul.facts{list-style:none;margin:0;padding:0}
 ul.facts li{padding:11px 0;border-top:1px solid var(--line)}ul.facts li:first-child{border-top:0;padding-top:2px}
 .facts .when{display:block;font-weight:800}.facts .what{display:block}
 .src{display:block;font-size:13.5px;color:var(--muted);margin-top:4px}
-.tag{display:inline-block;margin-right:6px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;background:#fdf3cf;color:#5a4300;border-radius:6px;padding:2px 7px}
+.tag{display:inline-block;margin-right:6px;font-size:13px;font-weight:800;background:#fdf3cf;color:#5a4300;border-radius:6px;padding:2px 7px}
 .rules{display:grid;gap:14px}
-.rule{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--sign);border-radius:12px;padding:14px 16px}
-.rule b{display:block;font-size:17.5px;line-height:1.3;margin:6px 0 4px}.rule p{margin:0}
+.rule{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.rule .when{font-size:14px;font-weight:700;color:var(--muted);margin-right:8px}
+.rule b{display:block;font-size:17.5px;line-height:1.3;margin:4px 0 4px}.rule p{margin:0}
 ol.fortnight{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
 ol.fortnight li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:11px 14px;border-top:1px solid var(--line);align-items:center}
 ol.fortnight li:first-child{border-top:0}ol.fortnight li.weekend{background:var(--soft)}
@@ -725,25 +726,30 @@ button,.btn{background:var(--sign);color:#fff;border:0;border-radius:10px;paddin
 button:hover,.btn:hover{background:var(--sign-deep);color:#fff}
 .btn.ghost{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}.btn.ghost:hover{background:var(--ink);color:#fff}
 form.sub{display:grid;gap:10px;margin:12px 0 0}form.stack{display:grid;gap:14px;margin:14px 0 0}
-.msg{font-size:15px;font-weight:600;margin:10px 0 0;min-height:1.5em}
+.msg{font-size:15px;font-weight:600;line-height:1.5;margin:10px 0 0;min-height:4.5em}.msg.short{min-height:3em}
+#copylink{min-width:136px}
 .share{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
 .oneline{font-size:21px;font-weight:800;margin:6px 0;letter-spacing:-.01em}
 .cams{display:grid;gap:12px}.cam{margin:0}.cam img{border-radius:10px;border:1px solid var(--line)}.cam figcaption{font-size:13.5px;color:var(--muted);margin-top:4px}
-.slot{border:2px dashed #b9b4a3;border-radius:14px;padding:16px;background:var(--soft)}.slot p{margin:6px 0 0}
-ul.archive{list-style:none;padding:0;margin:0}ul.archive li{padding:10px 0;border-top:1px solid var(--line)}ul.archive li:first-child{border-top:0}
+.slot{border:2px dashed #b9b4a3;border-radius:14px;padding:16px;background:var(--soft)}.slot p{margin:0}.slot .tag+p{margin-top:6px}
+ul.archive{list-style:none;padding:0;margin:0}ul.archive li{border-top:1px solid var(--line)}ul.archive li:first-child{border-top:0}
+ul.archive a{display:block;min-height:48px;padding:11px 0;color:var(--ink);text-decoration:none}
+ul.archive a b{display:block;color:var(--sign);text-decoration:underline;text-underline-offset:2px}ul.archive a:hover b{color:var(--sign-deep)}
+ul.archive a span{display:block;font-size:14.5px;color:var(--muted)}
 table.method{width:100%;border-collapse:collapse;font-size:15.5px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 table.method th,table.method td{text-align:left;padding:9px 12px;border-top:1px solid var(--line);vertical-align:top}
-table.method thead th{border-top:0;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+table.method thead th{border-top:0;font-size:13.5px;color:var(--muted)}
 table.method td.n{white-space:nowrap;font-weight:800;font-variant-numeric:tabular-nums}
 .figures{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin:14px 0}
 .figure{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
 .figure b{display:block;font-size:36px;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.figure b.blank{width:1.4em;height:1em;border-radius:6px;background:var(--line)}
 .figure span{display:block;font-weight:700;margin-top:8px}.figure small{display:block;color:var(--muted);font-size:13.5px;margin-top:2px}
 footer{border-top:1px solid var(--line);margin-top:56px;padding:24px 0 44px;color:var(--muted);font-size:14.5px;background:var(--card)}
 footer p{max-width:72ch}footer nav{margin-bottom:6px}
-@media(min-width:560px){h1{font-size:34px;margin-top:26px}p.lead{font-size:18px}nav{gap:0 18px}nav a{font-size:15px}form.sub{grid-template-columns:1fr auto;align-items:end}.cams{grid-template-columns:1fr 1fr}.card{padding:22px}.board{padding:26px 24px 22px}}
+@media(min-width:560px){h1{font-size:34px;margin-top:26px}p.lead{font-size:18px}nav{gap:0 18px}nav a{font-size:15px}form.sub{grid-template-columns:1fr auto;align-items:end}.msg{min-height:3em}.cams{grid-template-columns:1fr 1fr}.card{padding:22px}.board{padding:26px 24px 22px}}
 @media(min-width:860px){.rules{grid-template-columns:1fr 1fr}}
-@media(min-width:960px){.top-grid{grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:start}h1{font-size:46px}.board h2{font-size:34px}}
+@media(min-width:960px){.msg,.msg.short{min-height:1.5em}.top-grid{grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:start}h1{font-size:46px}.board h2{font-size:34px}}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 """
 
@@ -778,13 +784,16 @@ SCRIPT = """
     'Add a working email address and a message, then send it again.');
   var c=document.getElementById('copylink');
   if(c&&navigator.clipboard){
-    c.hidden=false;
     c.addEventListener('click',function(){navigator.clipboard.writeText(c.getAttribute('data-url')).then(function(){c.textContent='Link copied'})});
   }
-  var s=document.getElementById('stale');
-  if(s&&Date.now()>new Date(s.getAttribute('data-last')+'T23:59:59+08:00').getTime()){s.hidden=false}
 })();
 """
+
+# These two run right after the element they show, before the browser first
+# draws the page, so nothing below them moves. At the end of the page they
+# would run after a slow connection had already drawn the top.
+STALE_SCRIPT = "(function(s){if(Date.now()>new Date(s.getAttribute('data-last')+'T23:59:59+08:00').getTime()){s.hidden=false}})(document.getElementById('stale'))"
+COPY_SCRIPT = "(function(c){if(navigator.clipboard){c.hidden=false}})(document.getElementById('copylink'))"
 
 ICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b5a3c'/%3E%3Crect x='3.5' y='3.5' width='25' height='25' rx='4.5' fill='none' stroke='%23fff' stroke-width='1.6'/%3E%3Cpath d='M8 20h16' stroke='%23f2c230' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M8 13h16' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E"
 BRAND_MARK = '<svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0b5a3c"/><rect x="3.5" y="3.5" width="25" height="25" rx="4.5" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M8 20h16" stroke="#f2c230" stroke-width="3" stroke-linecap="round"/><path d="M8 13h16" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>'
@@ -813,7 +822,7 @@ def page(title, body, description, path, image=None, json_ld=None, index=True):
 <meta name="theme-color" content="#0b5a3c"><link rel="icon" href="{ICON}">{ld}
 <style>{STYLE}</style></head>
 <body>
-<a class="skip" href="#main">Skip to this weekend's risk</a>
+<a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap"><a class="brand" href="/">{BRAND_MARK}{SITE_NAME}</a>
 <nav aria-label="Main"><a href="/#latest">Weekend</a><a href="/#holidays">Holidays</a><a href="/#rules">Rules</a><a href="/#archive">Archive</a><a href="/sponsor">Sponsor</a></nav></div></header>
 <main class="wrap" id="main">
@@ -846,6 +855,7 @@ def render_board(ctx):
         f'<span class="src">Source: {source_links(a)}</span></div>' for a in ctx["advisories"])
     return f"""<section class="board" aria-labelledby="glance-h">
 <p class="stale" id="stale" data-last="{g['last'].isoformat()}" hidden>This weekend has passed. The next issue is built on Sunday at 6 pm Singapore time.</p>
+<script>{STALE_SCRIPT}</script>
 <p class="kicker">Jam risk, built {fmt(TODAY)} {TODAY.year}</p>
 <h2 id="glance-h">{weekend_name(g)}<span>{span(g['first'], g['last'])}</span></h2>
 <div class="dirs">{direction("Singapore to Johor Bahru", g["to_jb"])}{direction("Johor Bahru to Singapore", g["to_sg"])}</div>
@@ -856,7 +866,7 @@ def render_board(ctx):
 
 
 def render_holidays(ctx):
-    public, school, end = ctx["holidays"]
+    public, school, _ = ctx["holidays"]
     items = []
     for h in public:
         doubt = "" if all(s.get("official", True) for s in h["sources"]) else '<span class="tag">Not yet on an official list</span> '
@@ -876,7 +886,6 @@ def render_holidays(ctx):
     school_html = f'<ul class="facts">{"".join(rows)}</ul>' if rows else "<p>Schools on both sides are in session for the next four weeks.</p>"
     return f"""<section class="card" id="holidays" aria-labelledby="holidays-h">
 <h2 id="holidays-h">Holidays in the next four weeks</h2>
-<p class="sub">{fmt(TODAY)} to {fmt(end)}, Singapore and Johor</p>
 <h3>Public holidays</h3>{public_html}
 <h3>School holidays</h3>{school_html}
 </section>"""
@@ -884,7 +893,7 @@ def render_holidays(ctx):
 
 def render_rule(r):
     news = '<span class="tag">News report</span>' if is_reported(r) else ""
-    return (f'<div class="rule"><span class="tag">{esc(rule_tag(r))}</span>{news}<b>{esc(r["title"])}</b><p>{esc(r["body"])}</p>'
+    return (f'<div class="rule"><span class="when">{esc(rule_tag(r))}</span>{news}<b>{esc(r["title"])}</b><p>{esc(r["body"])}</p>'
             f'<span class="src">{source_label(r)}: {source_links(r)}</span></div>')
 
 
@@ -955,7 +964,7 @@ def render_sponsor_slot():
     if s:
         return (f'<div class="slot"><span class="tag">Sponsor</span><p><b>{esc(s["name"])}.</b> {esc(s["line"])} '
                 f'<a href="{esc(s["url"])}" rel="sponsored noopener">{esc(s["link_text"])}</a></p></div>')
-    return (f'<div class="slot"><span class="tag">Sponsor slot</span><p>Nobody has booked this issue. One sponsor per issue, two plain lines, '
+    return (f'<div class="slot"><p>Nobody has booked this issue. One sponsor per issue, two plain lines, '
             f'S${SPONSOR_PRICE_SGD}, no tracking. <a href="/sponsor">See what a sponsor gets</a>.</p></div>')
 
 
@@ -973,20 +982,19 @@ def render_share(ctx):
 <a class="btn ghost" href="{whatsapp}" rel="noopener">Send on WhatsApp</a>
 <a class="btn ghost" href="{telegram}" rel="noopener">Send on Telegram</a>
 <button class="btn ghost" type="button" id="copylink" data-url="{url}" hidden>Copy link</button>
-</div>"""
+</div><script>{COPY_SCRIPT}</script>"""
 
 
 def render_subscribe():
     limits = js_limits()
     return f"""<section class="card" id="subscribe" aria-labelledby="subscribe-h" style="margin-top:28px">
 <h2 id="subscribe-h">Get it by email every Sunday evening</h2>
-<p class="sub">One email a week. We send a link first and add you only after you confirm it, within {limits['CONFIRM_LINK_HOURS']} hours. Every issue has a one-click unsubscribe link. <a href="/privacy">What we store</a>.</p>
+<p class="sub">We send a link first and add you only after you confirm it, within {limits['CONFIRM_LINK_HOURS']} hours. Every issue has a one-click unsubscribe link. <a href="/privacy">What we store</a>.</p>
 <form class="sub" id="subform" method="post" action="/api/subscribe">
 <div><label for="email">Email address</label><input type="email" id="email" name="email" required autocomplete="email" inputmode="email" maxlength="{limits['MAX_EMAIL_CHARS']}"></div>
 <button type="submit">Send me the link</button>
 </form>
 <p class="msg" id="submsg" role="status" aria-live="polite"></p>
-<p class="small muted" style="margin:0">Prefer no email? Use the <a href="/feed.xml">RSS feed</a>.</p>
 </section>"""
 
 
@@ -998,7 +1006,6 @@ def issue_sections(ctx):
 {render_subscribe()}
 <div class="read">
 <h2 id="fortnight">Day by day, {span(first, last)}</h2>
-<p class="sub">High: several crowd-makers land on the same day, or an official advisory covers it, so plan around it. Medium: one does. Low: nothing on the calendar, which still leaves the everyday rush hours. <a href="/#method">The rule behind the levels</a>.</p>
 {render_fortnight(days)}
 
 <h2>Days that reach High after that</h2>
@@ -1044,10 +1051,13 @@ def render_method():
 
 # ---------- email and markdown ----------
 
-EMAIL_CHIP = {HIGH: "background:#b42318;color:#ffffff", MEDIUM: "background:#f2c230;color:#3b2a00", LOW: "background:#dcefe3;color:#0b5a3c"}
+EMAIL_CHIP = {HIGH: "background:#b42318;color:#ffffff", MEDIUM: "background:#f2c230;color:#3b2a00"}
 
 
 def email_chip(lvl):
+    # Low is the normal state, so it is plain text and only Medium and High get a pill.
+    if lvl not in EMAIL_CHIP:
+        return f'<span style="color:#55615b;font-size:13px;white-space:nowrap">{lvl}</span>'
     return f'<span style="{EMAIL_CHIP[lvl]};padding:2px 9px;border-radius:99px;font-size:13px;font-weight:bold;white-space:nowrap">{lvl}</span>'
 
 
@@ -1205,14 +1215,13 @@ def render_payment_slot():
 def write_sponsor_page(manifest, readers):
     figures = counted_figures(manifest, readers)
     tiles = "".join(f'<div class="figure"><b>{number}</b><span>{esc(label)}</span><small>{esc(note)}</small></div>' for number, label, note in figures)
-    numbers = f"""<h2>The numbers we can stand behind</h2>
+    numbers = f"""<h2>The numbers</h2>
 <div class="figures">{tiles}</div>
 <p class="small muted">We count these ourselves at each build. We don't track opens or clicks, so we have no open rate to quote and won't estimate one.</p>""" if figures else ""
     limits = js_limits()
     body = f"""<div class="read">
-<p class="kicker">For sponsors</p>
 <h1>Sponsor one issue of {SITE_NAME}</h1>
-<p class="lead">{SITE_NAME} tells people who cross between Johor Bahru and Singapore what the coming weekend looks like: the calendar-based jam risk, holidays on both sides and rule changes, each with its source. One sponsor appears in each Sunday issue.</p>
+<p class="lead">{SITE_NAME} tells people who cross between Johor Bahru and Singapore what the coming weekend looks like: the calendar-based jam risk, holidays on both sides and rule changes, each with its source.</p>
 {numbers}
 <h2>What you get</h2>
 <ul class="facts">
@@ -1223,7 +1232,6 @@ def write_sponsor_page(manifest, readers):
 </ul>
 <h2>What the slot looks like</h2>
 <div class="slot"><span class="tag">Sponsor</span><p><b>Your business name.</b> Two plain lines about what you offer people who cross the Causeway. <a href="#enquire">Your link</a></p></div>
-<p class="small muted">Layout sample only.</p>
 {render_payment_slot()}
 <section class="card" id="enquire" aria-labelledby="enquire-h" style="margin-top:28px">
 <h2 id="enquire-h">Ask about a date</h2>
@@ -1248,7 +1256,6 @@ def write_sponsor_page(manifest, readers):
 def write_privacy_page():
     limits = js_limits()
     body = f"""<div class="read">
-<p class="kicker">Privacy</p>
 <h1>What {SITE_NAME} stores about you</h1>
 <p class="lead">Short version: your email address if you sign up, and nothing else that names you. This page lists every record the site's code writes. Last revised {fmt(TODAY)} {TODAY.year}.</p>
 
@@ -1283,41 +1290,44 @@ def write_privacy_page():
         "/privacy"))
 
 
+OWNER_FIGURES = (("confirmed", "confirmed readers"), ("waiting_to_confirm", "waiting to confirm"),
+                 ("legacy_unconfirmed", "old sign-ups never asked to confirm"))
+
 OWNER_SCRIPT = """
 (function(){
-  var f=document.getElementById('ownerform'),out=document.getElementById('ownerout');
+  var f=document.getElementById('ownerform'),out=document.getElementById('ownerout'),msg=document.getElementById('ownermsg');
   f.addEventListener('submit',function(e){
     e.preventDefault();
-    out.textContent='Counting...';
+    msg.textContent='Counting...';
     fetch('/api/stats',{headers:{authorization:'Bearer '+f.key.value}})
       .then(function(r){return r.json().then(function(j){return [r.status,j]})})
       .then(function(x){
-        if(x[0]===429){out.textContent='Too many wrong keys from this connection. Wait BLOCK_MINUTES minutes, then try again.';return}
-        if(x[0]!==200){out.textContent=x[0]===403?'That key was refused.':'The counter is not switched on yet.';return}
+        if(x[0]===429){msg.textContent='Too many wrong keys from this connection. Wait BLOCK_MINUTES minutes, then try again.';return}
+        if(x[0]!==200){msg.textContent=x[0]===403?'That key was refused.':'The counter is not switched on yet.';return}
         var j=x[1];
-        out.innerHTML='';
-        [[j.confirmed,'confirmed readers'],[j.waiting_to_confirm,'waiting to confirm'],[j.legacy_unconfirmed,'old sign-ups never asked to confirm']].forEach(function(p){
-          var d=document.createElement('div');d.className='figure';
-          var b=document.createElement('b');b.textContent=p[0];var s=document.createElement('span');s.textContent=p[1];
-          d.appendChild(b);d.appendChild(s);out.appendChild(d);
-        });
-        var t=document.createElement('p');t.className='small muted';t.textContent='Counted '+new Date(j.counted_at).toLocaleString();out.appendChild(t);
-      }).catch(function(){out.textContent='We could not reach the server.'});
+        out.querySelectorAll('[data-figure]').forEach(function(b){b.textContent=j[b.getAttribute('data-figure')];b.className=''});
+        msg.textContent='Counted '+new Date(j.counted_at).toLocaleString();
+      }).catch(function(){msg.textContent='We could not reach the server.'});
   });
 })();
 """
 
 
 def write_owner_page():
+    # The three figures are on the page from the start, each with a grey block
+    # where its number goes, so the count fills them in and moves nothing.
+    tiles = "".join(f'<div class="figure"><b class="blank" data-figure="{key}"></b><span>{label}</span></div>' for key, label in OWNER_FIGURES)
     body = f"""<div class="read">
-<p class="kicker">Owner</p>
 <h1>Confirmed sign-ups</h1>
-<p class="lead">Paste the owner key to count the list. The key goes to this site only, in a request header, and this page doesn't save it.</p>
+<p class="lead">The key goes to this site only, in a request header, and this page doesn't save it.</p>
 <form class="sub" id="ownerform">
 <div><label for="key">Owner key</label><input type="password" id="key" name="key" required autocomplete="off"></div>
 <button type="submit">Count</button>
 </form>
-<div class="figures" id="ownerout" role="status" aria-live="polite"></div>
+<div id="ownerout" role="status" aria-live="polite">
+<p class="msg short" id="ownermsg"></p>
+<div class="figures">{tiles}</div>
+</div>
 </div>
 <script>{OWNER_SCRIPT.replace("BLOCK_MINUTES", str(js_limits()["OWNER_FAIL_WINDOW_MINUTES"]))}</script>"""
     (PUBLIC / "owner.html").write_text(page(f"Owner counter | {SITE_NAME}", body, "Counts confirmed sign-ups for the owner.", "/owner", index=False))
@@ -1364,10 +1374,9 @@ def article_ld(title, description, path):
 
 def write_index(manifest, ctx, sections, description, image):
     g = ctx["glance"]
-    archive = "".join(f'<li><a href="/issues/{m["date"]}">{esc(m["title"])}</a><br><span class="small muted">{esc(m["summary"])}</span></li>' for m in manifest)
+    archive = "".join(f'<li><a href="/issues/{m["date"]}"><b>{esc(m["title"])}</b><span>{esc(m["summary"])}</span></a></li>' for m in manifest)
     body = f"""
 <h1>Should you cross the Causeway this weekend?</h1>
-<p class="lead">The jam risk for Woodlands and Tuas from the calendar, the holidays on both sides and the rule changes coming, each with its source and the date we checked it.</p>
 <div id="latest">
 {sections}
 </div>
@@ -1406,8 +1415,7 @@ def build_site(live):
     subject = subject_line(g)
     issue_path = f"/issues/{TODAY.isoformat()}"
     issue_title = f"Causeway jam risk, {short_span(g['first'], g['last'])} {g['last'].year} | {SITE_NAME}"
-    issue_body = (f'<p class="kicker">Issue {number}, {fmt_long(TODAY)}</p><h1>Causeway jam risk, {short_span(g["first"], g["last"])}</h1>'
-                  f'{sections}<p><a href="/">Latest issue and archive</a></p>')
+    issue_body = f'<p class="kicker">Issue {number}, {fmt_long(TODAY)}</p><h1>Causeway jam risk, {short_span(g["first"], g["last"])}</h1>{sections}'
     (ISSUES / f"{TODAY.isoformat()}.html").write_text(
         page(issue_title, issue_body, summary, issue_path, image=image, json_ld=article_ld(issue_title, summary, issue_path)))
     manifest.insert(0, {"date": TODAY.isoformat(), "title": f"Issue {number}, {fmt_long(TODAY)}", "summary": summary})

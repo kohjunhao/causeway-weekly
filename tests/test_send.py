@@ -52,25 +52,39 @@ class BuildMessages(unittest.TestCase):
         self.assertIn("Lim & Tan <Pte> Ltd, 1 Example Road", message["text"])
 
 
-class SendBatches(unittest.TestCase):
-    def test_posts_in_batches_of_100_with_the_key_in_a_header(self):
-        readers = [{"email": f"r{i}@example.com", "unsubscribe_url": f"https://causeway.test/api/unsubscribe?token=T{i}.x"} for i in range(250)]
+class SendEach(unittest.TestCase):
+    def test_each_reader_gets_one_request_with_a_key_of_their_own(self):
+        readers = [{"email": f"r{i}@example.com", "unsubscribe_url": f"https://causeway.test/api/unsubscribe?token=T{i}.x"} for i in range(25)]
         messages = send.build_messages(readers, "news@causeway.test", "Subject", HTML, TEXT)
         post = mock.Mock(return_value=mock.Mock(status_code=200))
 
-        sent = send.send_batches(messages, "test-mail-key", "2026-12-27", http_post=post)
+        sent = send.send_each(messages, "test-mail-key", "2026-12-27", http_post=post, pause=lambda: None)
 
-        self.assertEqual(sent, 250)
-        self.assertEqual([len(call.kwargs["json"]) for call in post.call_args_list], [100, 100, 50])
-        self.assertEqual({call.args[0] for call in post.call_args_list}, {"https://api.resend.com/emails/batch"})
+        self.assertEqual(sent, 25)
+        self.assertEqual({call.args[0] for call in post.call_args_list}, {"https://api.resend.com/emails"})
+        self.assertEqual([call.kwargs["json"]["to"] for call in post.call_args_list], [[r["email"]] for r in readers])
         keys = [call.kwargs["headers"]["Idempotency-Key"] for call in post.call_args_list]
-        self.assertEqual(len(set(keys)), 3)
+        self.assertEqual(len(set(keys)), 25)
+        self.assertFalse(any("@" in key for key in keys))
+
+    def test_a_second_run_after_the_list_changed_reuses_every_remaining_key(self):
+        # The provider drops a repeated key for 24 hours, so a re-run mails
+        # nobody twice even when a reader joined or left in between.
+        def keys_for(readers):
+            post = mock.Mock(return_value=mock.Mock(status_code=200))
+            send.send_each(send.build_messages(readers, "news@causeway.test", "Subject", HTML, TEXT), "k", "2026-12-27", http_post=post, pause=lambda: None)
+            return {call.kwargs["json"]["to"][0]: call.kwargs["headers"]["Idempotency-Key"] for call in post.call_args_list}
+        readers = [{"email": f"r{i}@example.com", "unsubscribe_url": f"https://causeway.test/api/unsubscribe?token=T{i}.x"} for i in range(5)]
+        first = keys_for(readers)
+        second = keys_for(readers[1:] + [{"email": "new@example.com", "unsubscribe_url": "https://causeway.test/api/unsubscribe?token=N.x"}])
+        for reader in readers[1:]:
+            self.assertEqual(first[reader["email"]], second[reader["email"]])
 
     def test_a_refusal_from_the_mail_provider_stops_the_send(self):
         messages = send.build_messages(READERS, "news@causeway.test", "Subject", HTML, TEXT)
         post = mock.Mock(return_value=mock.Mock(status_code=422, text="bad sender"))
         with self.assertRaises(RuntimeError):
-            send.send_batches(messages, "test-mail-key", "2026-12-27", http_post=post)
+            send.send_each(messages, "test-mail-key", "2026-12-27", http_post=post, pause=lambda: None)
 
     def test_a_refusal_is_reported_without_the_provider_reply_which_may_name_a_reader(self):
         # The workflow log of a public repository is public.
@@ -78,7 +92,7 @@ class SendBatches(unittest.TestCase):
         reply = '{"name":"validation_error","message":"Invalid `to` field: one@example.com"}'
         post = mock.Mock(return_value=mock.Mock(status_code=422, text=reply, json=lambda: json.loads(reply)))
         with self.assertRaises(RuntimeError) as refused:
-            send.send_batches(messages, "test-mail-key", "2026-12-27", http_post=post)
+            send.send_each(messages, "test-mail-key", "2026-12-27", http_post=post, pause=lambda: None)
         self.assertIn("422", str(refused.exception))
         self.assertIn("validation_error", str(refused.exception))
         self.assertNotIn("@", str(refused.exception))

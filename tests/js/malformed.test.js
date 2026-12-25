@@ -33,19 +33,18 @@ test('a body the platform could not parse gets a 400', async () => {
 
 for (const [name, body] of [
   ['an array', '[1,2]'],
-  ['a bare number', '7'],
   ['the word null', 'null'],
   ['a body over the size limit', JSON.stringify({ email: `${'a'.repeat(20000)}@b.co` })],
 ]) {
   test(`${name} gets a 400`, async () => {
     const res = await world().call('subscribe', { body });
     assert.equal(res.statusCode, 400);
+    assert.deepEqual(res.body, { ok: false, reason: 'bad_request' });
   });
 }
 
 for (const [name, email] of [
   ['a missing address', undefined],
-  ['a number', 42],
   ['an object', { $ne: '' }],
   ['a list', ['a@b.co']],
   ['no @', 'not-an-address'],

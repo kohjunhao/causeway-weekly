@@ -1138,6 +1138,7 @@ def render_email(ctx):
 <p style="color:#55615b;font-size:13px;margin:0">{SITE_NAME}, issue {ctx['number']}, {fmt_long(TODAY)}</p>
 <h1 style="font-size:24px;line-height:1.2;margin:6px 0 10px">{weekend_name(g)}, {span(g['first'], g['last'])}</h1>
 <p style="font-size:17px"><b>To JB:</b> {direction_words(g['to_jb'])}.<br><b>To Singapore:</b> {direction_words(g['to_sg'])}.</p>
+<p><b>Lowest risk in the next two weeks:</b> {quiet_days_line(ctx['days'])}</p>
 <table style="width:100%;border-collapse:collapse;font-size:15px"><tr><th style="text-align:left;font-size:12px;color:#55615b">Day</th><th style="text-align:left;font-size:12px;color:#55615b">To JB</th><th style="text-align:left;font-size:12px;color:#55615b">To SG</th></tr>{rows}</table>
 <p style="color:#55615b;font-size:13px">The level comes from the calendar and any official traffic advisory. It isn't a queue time. <a href="{SITE_URL}/#method" style="color:#0b5a3c">See the rule</a>.</p>
 {advice}
@@ -1149,7 +1150,8 @@ def render_email(ctx):
 </div>"""
     lines = [f"{SITE_NAME}, issue {ctx['number']}, {fmt_long(TODAY)}", "",
              f"{weekend_name(g)}, {span(g['first'], g['last'])}",
-             f"To JB: {direction_words(g['to_jb'])}.", f"To Singapore: {direction_words(g['to_sg'])}.", ""]
+             f"To JB: {direction_words(g['to_jb'])}.", f"To Singapore: {direction_words(g['to_sg'])}.",
+             f"Lowest risk in the next two weeks: {quiet_days_line(ctx['days'])}", ""]
     for r in g["rows"]:
         lines.append(f"{fmt(r['date'])}: to JB {r['to_jb']}, to SG {r['to_sg']}. {'; '.join(r['why']) or 'An ordinary working day'}")
     lines += ["", "The level comes from the calendar and any official traffic advisory. It isn't a queue time.", ""]

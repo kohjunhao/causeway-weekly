@@ -338,6 +338,11 @@ class Email(Built):
         self.assertRegex(self.email_html, r"JPJ summonses.*?reported by <a href=\"https://www\.bernama\.com/")
         self.assertRegex(self.email_text, r"JPJ summonses.*\(reported by Bernama")
 
+    def test_the_email_names_the_lowest_risk_days(self):
+        line = "Lowest risk in the next two weeks: Tue 5 to Thu 7 Jan, Low both ways."
+        self.assertIn(line, self.email_text)
+        self.assertIn(line.replace("Lowest risk in the next two weeks:", "<b>Lowest risk in the next two weeks:</b>"), self.email_html)
+
     def test_the_email_has_a_visible_unsubscribe_link_for_send_py_to_fill(self):
         self.assertEqual(self.email_html.count('href="{{UNSUBSCRIBE_URL}}"'), 1)
         self.assertIn("Unsubscribe in one click: {{UNSUBSCRIBE_URL}}", self.email_text)

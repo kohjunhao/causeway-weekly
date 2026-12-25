@@ -4,13 +4,15 @@
 Needs RESEND_API_KEY, EXPORT_KEY and FROM_EMAIL in the environment. The weekly
 workflow skips this step until those secrets exist. build.py writes the email
 to email/ first; this script adds each reader's own unsubscribe link, in the
-footer and in the List-Unsubscribe header, and posts the batch.
+footer and in the List-Unsubscribe header, and posts one request per reader.
 """
+import hashlib
 import html
 import json
 import os
 import re
 import sys
+import time
 from pathlib import Path
 
 import requests
@@ -18,8 +20,10 @@ import requests
 ROOT = Path(__file__).parent
 EMAIL_DIR = ROOT / "email"
 SITE_URL = (os.environ.get("SITE_URL") or "https://causeway-weekly.vercel.app").rstrip("/")
-RESEND_BATCH = "https://api.resend.com/emails/batch"
-BATCH_SIZE = 100
+RESEND_SEND = "https://api.resend.com/emails"
+# The provider allows 10 requests a second; this stays at half of that.
+SECONDS_BETWEEN_SENDS = 0.2
+KEY_HASH_LENGTH = 32
 TIMEOUT = 30
 HTTP_ERROR_FLOOR = 300
 UNSUBSCRIBE_PLACEHOLDER = "{{UNSUBSCRIBE_URL}}"
@@ -80,18 +84,27 @@ def error_name(resp):
     return name if isinstance(name, str) and ERROR_NAME.fullmatch(name) else "no error code"
 
 
-def send_batches(messages, api_key, issue_date, http_post=requests.post):
-    """Post the messages 100 at a time. Returns how many were accepted."""
+def reader_key(issue_date, address):
+    """The same for one reader and one issue however the list changes.
+
+    The provider drops a repeated key for 24 hours, so a workflow run again
+    mails nobody twice. The address is hashed because the key is logged by
+    the provider. Example: issue-2026-12-27/3f1c...
+    """
+    digest = hashlib.sha256(address.strip().lower().encode()).hexdigest()[:KEY_HASH_LENGTH]
+    return f"issue-{issue_date}/{digest}"
+
+
+def send_each(messages, api_key, issue_date, http_post=requests.post, pause=lambda: time.sleep(SECONDS_BETWEEN_SENDS)):
+    """Post one request per reader. Returns how many were accepted."""
     sent = 0
-    for start in range(0, len(messages), BATCH_SIZE):
-        batch = messages[start:start + BATCH_SIZE]
-        # The key makes a re-run of the same issue a no-op at the provider
-        # for 24 hours, so a retried workflow cannot mail anyone twice.
-        headers = {"Authorization": f"Bearer {api_key}", "Idempotency-Key": f"issue-{issue_date}-{start}-{len(batch)}"}
-        resp = http_post(RESEND_BATCH, headers=headers, json=batch, timeout=TIMEOUT)
+    for number, message in enumerate(messages, start=1):
+        headers = {"Authorization": f"Bearer {api_key}", "Idempotency-Key": reader_key(issue_date, message["to"][0])}
+        resp = http_post(RESEND_SEND, headers=headers, json=message, timeout=TIMEOUT)
         if resp.status_code >= HTTP_ERROR_FLOOR:
-            raise RuntimeError(f"mail provider answered {resp.status_code} ({error_name(resp)}) for batch {start // BATCH_SIZE + 1}")
-        sent += len(batch)
+            raise RuntimeError(f"mail provider answered {resp.status_code} ({error_name(resp)}) for reader {number} of {len(messages)}")
+        sent += 1
+        pause()
     return sent
 
 
@@ -108,7 +121,7 @@ def main():
         return
     messages = build_messages(subscribers, sender, meta["subject"], html_body, text_body, os.environ.get("MAIL_POSTAL_ADDRESS", ""))
     try:
-        sent = send_batches(messages, api_key, meta["date"])
+        sent = send_each(messages, api_key, meta["date"])
     except RuntimeError as e:
         print(e, file=sys.stderr)
         sys.exit(1)

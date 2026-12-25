@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /api/
+Disallow: /owner
+
+Sitemap: https://causeway-weekly.vercel.app/sitemap.xml

@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Privacy: what Causeway Weekly stores about you</title><meta name="description" content="Causeway Weekly stores an email address only if you sign up, with the time you asked and the time you confirmed. No cookies, no analytics, no tracking in emails.">
+<link rel="canonical" href="https://causeway-weekly.vercel.app/privacy">
+<link rel="alternate" type="application/rss+xml" title="Causeway Weekly" href="https://causeway-weekly.vercel.app/feed.xml">
+<meta property="og:site_name" content="Causeway Weekly"><meta property="og:type" content="article"><meta property="og:url" content="https://causeway-weekly.vercel.app/privacy">
+<meta property="og:title" content="Privacy: what Causeway Weekly stores about you"><meta property="og:description" content="Causeway Weekly stores an email address only if you sign up, with the time you asked and the time you confirmed. No cookies, no analytics, no tracking in emails.">
+<meta name="theme-color" content="#0b5a3c"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b5a3c'/%3E%3Crect x='3.5' y='3.5' width='25' height='25' rx='4.5' fill='none' stroke='%23fff' stroke-width='1.6'/%3E%3Cpath d='M8 20h16' stroke='%23f2c230' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M8 13h16' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{--paper:#f6f4ee;--card:#ffffff;--ink:#14201b;--muted:#55615b;--line:#d8d4c7;--sign:#0b5a3c;--sign-deep:#084a31;--lane:#f2c230;
+--high:#b42318;--med:#f2c230;--med-ink:#3b2a00;--low:#dcefe3;--low-ink:#0b5a3c;--soft:#fbf9f3}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 ui-sans-serif,-apple-system,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif}
+a{color:var(--sign);text-underline-offset:2px}a:hover{color:var(--sign-deep)}
+img{max-width:100%;height:auto;display:block}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:4px}
+.skip{position:absolute;left:-999px;top:8px;background:var(--ink);color:#fff;padding:10px 14px;border-radius:8px;z-index:5}.skip:focus{left:8px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}.read{max-width:720px}
+header.top{background:var(--card);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 18px;padding-top:4px;padding-bottom:4px}
+.brand{font-weight:800;font-size:19px;letter-spacing:-.01em;color:var(--ink);text-decoration:none;padding:10px 0;display:inline-flex;align-items:center;gap:9px}
+nav{display:flex;flex-wrap:wrap;gap:0 11px}
+nav a{font-size:14.5px;font-weight:600;color:var(--muted);text-decoration:none;padding:11px 0;min-height:44px;display:inline-flex;align-items:center}
+nav a:hover{color:var(--ink);text-decoration:underline}
+h1{font-size:27px;line-height:1.12;letter-spacing:-.025em;font-weight:800;margin:18px 0 8px;max-width:26ch}
+h2{font-size:23px;line-height:1.2;letter-spacing:-.015em;font-weight:800;margin:40px 0 12px}
+h2::before{content:"";display:block;width:34px;height:5px;border-radius:3px;background:var(--lane);margin-bottom:10px}
+h3{font-size:17px;margin:20px 0 4px}
+p.lead{font-size:16.5px;color:#33403a;margin:0 0 6px;max-width:60ch}
+.muted{color:var(--muted)}.small{font-size:14.5px}.sub{color:var(--muted);font-size:15px;margin:-6px 0 12px}
+.kicker{font-size:12.5px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;color:var(--muted);margin:22px 0 0}
+.kicker+h1{margin-top:6px}
+.top-grid{display:grid;gap:22px;margin-top:16px}
+.board{background:var(--sign);color:#fff;border-radius:18px;padding:22px 18px 18px;box-shadow:inset 0 0 0 5px var(--sign),inset 0 0 0 7px rgba(255,255,255,.92),0 14px 26px -18px rgba(8,74,49,.75)}
+.board :focus-visible{outline-color:#fff}
+.board .kicker{color:#cfe6d9;margin:0}
+.board h2{margin:4px 0 14px;font-size:28px;line-height:1.08;letter-spacing:-.02em}.board h2::before{display:none}
+.board h2 span{display:block;font-size:17px;font-weight:600;letter-spacing:0;color:#e6f2eb;margin-top:5px}
+.stale{background:var(--lane);color:var(--med-ink);border-radius:10px;padding:10px 12px;font-weight:700;font-size:15px;margin:0 0 12px}
+.dirs{display:grid;gap:10px;margin:0 0 16px}
+.dir{background:rgba(255,255,255,.11);border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:3px 10px;align-items:center}
+.dir .route{font-weight:800;font-size:16.5px}.dir .when{grid-column:1/-1;font-size:15.5px;color:#e6f2eb}
+table.days{width:100%;border-collapse:collapse;font-size:15.5px}
+table.days thead th{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:#cfe6d9;font-weight:700;padding:0 0 6px}
+table.days th{text-align:left}
+table.days tbody th,table.days td{padding:10px 0 0;border-top:1px solid rgba(255,255,255,.24);vertical-align:middle}
+table.days .lv{text-align:center;width:86px}
+table.days tr.why td{border-top:0;padding:3px 0 10px;font-size:14.5px;color:#dcebe3}
+.risk{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13.5px;font-weight:800;white-space:nowrap;line-height:1.4}
+.risk-high{background:var(--high);color:#fff}.risk-medium{background:var(--med);color:var(--med-ink)}.risk-low{background:var(--low);color:var(--low-ink)}
+.board .risk{box-shadow:0 0 0 2px rgba(255,255,255,.9)}
+.advice{background:#fff;color:var(--ink);border-radius:12px;padding:12px 14px;margin:16px 0 0;font-size:15.5px}.advice b{display:block;margin:2px 0}
+.board-note{font-size:14px;color:#dcebe3;margin:14px 0 0}.board-note a{color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 16px}
+.card>h2:first-child{margin-top:0}
+ul.facts{list-style:none;margin:0;padding:0}
+ul.facts li{padding:11px 0;border-top:1px solid var(--line)}ul.facts li:first-child{border-top:0;padding-top:2px}
+.facts .when{display:block;font-weight:800}.facts .what{display:block}
+.src{display:block;font-size:13.5px;color:var(--muted);margin-top:4px}
+.tag{display:inline-block;margin-right:6px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;background:#fdf3cf;color:#5a4300;border-radius:6px;padding:2px 7px}
+.rules{display:grid;gap:14px}
+.rule{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--sign);border-radius:12px;padding:14px 16px}
+.rule b{display:block;font-size:17.5px;line-height:1.3;margin:6px 0 4px}.rule p{margin:0}
+ol.fortnight{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+ol.fortnight li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:11px 14px;border-top:1px solid var(--line);align-items:center}
+ol.fortnight li:first-child{border-top:0}ol.fortnight li.weekend{background:var(--soft)}
+.fortnight .d{font-weight:800}.fortnight .lv{display:flex;gap:6px;align-items:center;font-size:12.5px;font-weight:700;color:var(--muted)}
+.fortnight .why{grid-column:1/-1;font-size:14.5px;color:var(--muted)}
+label{font-weight:700;font-size:15px;display:block;margin-bottom:4px}
+input,textarea,select{width:100%;padding:12px 13px;border:1.5px solid #7d8780;border-radius:10px;font:inherit;background:#fff;color:var(--ink);min-height:48px}
+textarea{min-height:130px;resize:vertical}
+button,.btn{background:var(--sign);color:#fff;border:0;border-radius:10px;padding:12px 18px;font:inherit;font-weight:800;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;min-height:48px}
+button:hover,.btn:hover{background:var(--sign-deep);color:#fff}
+.btn.ghost{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}.btn.ghost:hover{background:var(--ink);color:#fff}
+form.sub{display:grid;gap:10px;margin:12px 0 0}form.stack{display:grid;gap:14px;margin:14px 0 0}
+.msg{font-size:15px;font-weight:600;margin:10px 0 0;min-height:1.5em}
+.share{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.oneline{font-size:21px;font-weight:800;margin:6px 0;letter-spacing:-.01em}
+.cams{display:grid;gap:12px}.cam{margin:0}.cam img{border-radius:10px;border:1px solid var(--line)}.cam figcaption{font-size:13.5px;color:var(--muted);margin-top:4px}
+.slot{border:2px dashed #b9b4a3;border-radius:14px;padding:16px;background:var(--soft)}.slot p{margin:6px 0 0}
+ul.archive{list-style:none;padding:0;margin:0}ul.archive li{padding:10px 0;border-top:1px solid var(--line)}ul.archive li:first-child{border-top:0}
+table.method{width:100%;border-collapse:collapse;font-size:15.5px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+table.method th,table.method td{text-align:left;padding:9px 12px;border-top:1px solid var(--line);vertical-align:top}
+table.method thead th{border-top:0;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+table.method td.n{white-space:nowrap;font-weight:800;font-variant-numeric:tabular-nums}
+.figures{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin:14px 0}
+.figure{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.figure b{display:block;font-size:36px;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.figure span{display:block;font-weight:700;margin-top:8px}.figure small{display:block;color:var(--muted);font-size:13.5px;margin-top:2px}
+footer{border-top:1px solid var(--line);margin-top:56px;padding:24px 0 44px;color:var(--muted);font-size:14.5px;background:var(--card)}
+footer p{max-width:72ch}footer nav{margin-bottom:6px}
+@media(min-width:560px){h1{font-size:34px;margin-top:26px}p.lead{font-size:18px}nav{gap:0 18px}nav a{font-size:15px}form.sub{grid-template-columns:1fr auto;align-items:end}.cams{grid-template-columns:1fr 1fr}.card{padding:22px}.board{padding:26px 24px 22px}}
+@media(min-width:860px){.rules{grid-template-columns:1fr 1fr}}
+@media(min-width:960px){.top-grid{grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:start}h1{font-size:46px}.board h2{font-size:34px}}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style></head>
+<body>
+<a class="skip" href="#main">Skip to this weekend's risk</a>
+<header class="top"><div class="wrap"><a class="brand" href="/"><svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0b5a3c"/><rect x="3.5" y="3.5" width="25" height="25" rx="4.5" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M8 20h16" stroke="#f2c230" stroke-width="3" stroke-linecap="round"/><path d="M8 13h16" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>Causeway Weekly</a>
+<nav aria-label="Main"><a href="/#latest">Weekend</a><a href="/#holidays">Holidays</a><a href="/#rules">Rules</a><a href="/#archive">Archive</a><a href="/sponsor">Sponsor</a></nav></div></header>
+<main class="wrap" id="main">
+<div class="read">
+<p class="kicker">Privacy</p>
+<h1>What Causeway Weekly stores about you</h1>
+<p class="lead">Short version: your email address if you sign up, and nothing else that names you. This page lists every record the site's code writes. Last revised Fri 25 Dec 2026.</p>
+
+<h2>If you only read the site</h2>
+<p>The pages set no cookies and load no analytics, adverts, fonts or scripts from anyone else. The camera photos are copies saved on this site, so your browser doesn't contact LTA. Our hosting provider keeps its own short-term access logs, which include IP addresses, as every web host does. We don't copy or analyse them.</p>
+
+<h2>If you sign up for the email</h2>
+<ul class="facts">
+<li><span class="when">When you ask to sign up</span><span class="what">We save your email address and the time you asked, then email you a link. The link works for 48 hours.</span></li>
+<li><span class="when">When you confirm</span><span class="what">We add the time you confirmed. That record of address, time asked and time confirmed is all we hold about a reader.</span></li>
+<li><span class="when">If you never confirm</span><span class="what">You get no further email, and the weekly clean-up deletes your address once it's 7 days old. The clean-up runs once a week with the Sunday send, so an unconfirmed address can stay for up to 14 days after your latest request. Asking again restarts that count.</span></li>
+<li><span class="when">When you unsubscribe</span><span class="what">Your record is deleted at once. Every issue has a one-click unsubscribe link in its footer and in the header your mail app reads.</span></li>
+</ul>
+<p>Each address is one private file in our hosting provider's file storage. An email delivery provider sends the messages, so it handles your address to deliver them and keeps its own delivery records for a time under its own rules. Unsubscribing deletes our record and doesn't reach those. Each Sunday a scheduled job on our code host reads the list to send the issue and keeps no copy. We don't sell or rent the list, nobody else gets it, and sponsors never see it.</p>
+<p>The first version of this site saved an address as soon as it was typed in, before the confirmation step existed. We send those addresses nothing. They stay in storage until we email each one a single request to confirm, and from then on the rules above apply: no confirmation, no more email, and the address is deleted.</p>
+
+<h2>What we keep to stop abuse</h2>
+<p>The sign-up form counts attempts so nobody can use it to flood an inbox. For each connection we keep a counter under a scrambled code made from the IP address, for 10 minutes of counting. For each email address we keep a counter under a scrambled code made from the address, for 24 hours of counting, which caps the emails one address can get at 3 a day. The owner's own pages count wrong owner keys per connection for 15 minutes in the same way. The counters hold a start time and a number. We never store the IP address itself, and the weekly clean-up deletes counters older than 2 days, so a counter can stay for up to 9 days.</p>
+
+<h2>What the emails contain</h2>
+<p>The same issue you can read on the site. We add no tracking pixels and don't rewrite links, so we can't tell whether you opened an email or what you clicked.</p>
+
+<h2>The contact form</h2>
+<p>A message sent through the <a href="/sponsor#enquire">contact form</a> is emailed to the owner with your address as the reply address. The site doesn't store it. The form counts attempts per connection for 60 minutes the same way sign-up does.</p>
+
+<h2>Your choices</h2>
+<p>Unsubscribe with the link in any issue and your record is gone. To ask what we hold or to have something corrected or deleted, use the <a href="/sponsor#enquire">contact form</a> and say it's a privacy request.</p>
+</div>
+</main>
+<footer><div class="wrap">
+<nav aria-label="Footer"><a href="/#method">How the risk level works</a><a href="/privacy">Privacy</a><a href="/sponsor">Sponsor</a><a href="/feed.xml">RSS</a><a href="https://github.com/kohjunhao/causeway-weekly">Source code</a></nav>
+<p>A script builds Causeway Weekly every Sunday at 6 pm Singapore time from LTA traffic cameras, official holiday and school calendars, and dated government and news releases. Nobody edits an issue before it goes out, so check anything you plan a trip around against the linked source.</p>
+<p>The risk level is a calendar rule. It doesn't measure traffic and it doesn't give queue times. For the live picture, use <a href="https://onemotoring.lta.gov.sg/content/onemotoring/home/driving/traffic_information/traffic-cameras.html">LTA's checkpoint cameras</a>.</p>
+</div></footer>
+<script>
+(function(){
+  function wire(formId,msgId,url,done,off,bad){
+    var f=document.getElementById(formId);if(!f){return}
+    var m=document.getElementById(msgId);
+    f.addEventListener('submit',function(e){
+      e.preventDefault();
+      var data={};new FormData(f).forEach(function(v,k){data[k]=v});
+      m.textContent='Sending...';
+      fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)})
+        .then(function(r){
+          if(r.status===200){m.textContent=done;f.reset();return}
+          if(r.status===503){
+            r.json().then(function(j){m.textContent=j&&j.reason==='try_later'?'We could not send the email just now. Try again in a few minutes.':off})
+              .catch(function(){m.textContent=off});
+            return}
+          if(r.status===429){m.textContent='Too many tries from this connection. Wait a few minutes, then try again.';return}
+          m.textContent=bad;
+        }).catch(function(){m.textContent='We could not reach the server. Try again in a minute.'});
+    });
+  }
+  wire('subform','submsg','/api/subscribe',
+    'Check your inbox. If that address can receive mail, a link to confirm is on its way.',
+    'Email sign-up is not switched on yet. Use the RSS feed for now.',
+    'That email address did not go through. Check it and try again.');
+  wire('contactform','contactmsg','/api/contact',
+    'Sent. You will get a reply at the address you gave.',
+    'The contact form is not switched on yet. Nothing was sent.',
+    'Add a working email address and a message, then send it again.');
+  var c=document.getElementById('copylink');
+  if(c&&navigator.clipboard){
+    c.hidden=false;
+    c.addEventListener('click',function(){navigator.clipboard.writeText(c.getAttribute('data-url')).then(function(){c.textContent='Link copied'})});
+  }
+  var s=document.getElementById('stale');
+  if(s&&Date.now()>new Date(s.getAttribute('data-last')+'T23:59:59+08:00').getTime()){s.hidden=false}
+})();
+</script>
+</body></html>

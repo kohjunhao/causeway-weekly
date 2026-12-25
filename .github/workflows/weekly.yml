@@ -16,6 +16,9 @@ jobs:
       RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
       EXPORT_KEY: ${{ secrets.EXPORT_KEY }}
       FROM_EMAIL: ${{ secrets.FROM_EMAIL }}
+      SITE_URL: ${{ vars.SITE_URL }}
+      SPONSOR_PAYMENT_URL: ${{ vars.SPONSOR_PAYMENT_URL }}
+      MAIL_POSTAL_ADDRESS: ${{ vars.MAIL_POSTAL_ADDRESS }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

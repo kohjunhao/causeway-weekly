@@ -3,8 +3,9 @@
 
 Pulls live data (checkpoint cameras, public holidays on both sides, the ringgit
 rate), combines it with the dated facts in data/facts.json, and writes the whole
-site into public/: the landing page, one page per issue, an RSS feed, and the
-markdown body that the weekly GitHub issue (and so the email) carries.
+site into public/: the home page, one page per issue, the sponsor, privacy and
+owner pages, an RSS feed, and the markdown body of the weekly GitHub issue. The
+email that send.py posts to subscribers goes to email/, outside the site.
 """
 import datetime as dt
 import html
@@ -13,14 +14,17 @@ import json
 import os
 import re
 from pathlib import Path
+from urllib.parse import quote, urlparse
 
 import requests
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).parent
 PUBLIC = ROOT / "public"
 ISSUES = PUBLIC / "issues"
+EMAIL_OUT = ROOT / "email"
 FACTS = json.loads((ROOT / "data" / "facts.json").read_text())
+SPONSORS = json.loads((ROOT / "data" / "sponsors.json").read_text())
 
 SGT = dt.timezone(dt.timedelta(hours=8))
 NOW = dt.datetime.now(SGT)
@@ -29,22 +33,38 @@ NOW = dt.datetime.now(SGT)
 # otherwise date the issue Monday. Example: ISSUE_DATE=2026-11-08.
 TODAY = dt.date.fromisoformat(os.environ["ISSUE_DATE"]) if os.environ.get("ISSUE_DATE") else NOW.date()
 WINDOW_DAYS = 14
+GLANCE_DAYS = 28
+RULE_HISTORY_DAYS = 120
+MAX_BRIDGE_DAYS = 3
 LOOKAHEAD_DAYS = 120
 BEYOND_MAX = 8
 FX_RANGE_DAYS = 30
 FLAT_THRESHOLD = 0.05
 
 SITE_NAME = "Causeway Weekly"
-SITE_URL = "https://causeway-weekly.vercel.app"
+SITE_URL = (os.environ.get("SITE_URL") or "https://causeway-weekly.vercel.app").rstrip("/")
+SITE_HOST = SITE_URL.split("://", 1)[1]
 REPO_URL = "https://github.com/kohjunhao/causeway-weekly"
 SPONSOR_PRICE_SGD = 200
-SPONSOR_URL = REPO_URL + "/issues/new?title=Sponsor%20an%20issue"
+LEGACY_SPONSOR_URL = REPO_URL + "/issues/new?title=Sponsor%20an%20issue"
+# The one place a payment step could go. Set SPONSOR_PAYMENT_URL to a hosted
+# checkout page and the sponsor page shows a "Pay for a booked slot" link.
+# Nothing in this repo takes money.
+SPONSOR_PAYMENT_URL = os.environ.get("SPONSOR_PAYMENT_URL", "")
+UNSUBSCRIBE_PLACEHOLDER = "{{UNSUBSCRIBE_URL}}"
 LIVE_CAMERAS_URL = "https://onemotoring.lta.gov.sg/content/onemotoring/home/driving/traffic_information/traffic-cameras.html"
 
 TRAFFIC_API = "https://api.data.gov.sg/v1/transport/traffic-images"
 FX_API = "https://api.frankfurter.dev/v1"
 SG_ICS = "https://calendar.google.com/calendar/ical/en.singapore%23holiday%40group.v.calendar.google.com/public/basic.ics"
 MY_ICS = "https://calendar.google.com/calendar/ical/en.malaysia%23holiday%40group.v.calendar.google.com/public/basic.ics"
+GOOGLE_CALENDAR_PAGE = "https://calendar.google.com/calendar/embed?src=en.{}%23holiday%40group.v.calendar.google.com"
+STATS_PATH = "/api/stats"
+LIVE_ARCHIVE_PATH = "/issues/issues.json"
+# A fact whose sources are all outside these hosts is known only from the
+# news, and the page presents it as reported.
+OFFICIAL_HOST_SUFFIXES = (".gov.sg", ".gov.my")
+DAYS_BETWEEN_CLEAN_UPS = 7
 
 # Camera ids from LTA DataMall, names as OneMotoring labels them. Since 30 June
 # 2026 only the checkpoint cameras (plus Sentosa) stay switched on.
@@ -59,9 +79,17 @@ CAMERAS = {
 CAMERA_WIDTH = 960
 
 HIGH, MEDIUM, LOW = "High", "Medium", "Low"
+LEVEL_ORDER = {LOW: 0, MEDIUM: 1, HIGH: 2}
+# The whole risk rule is these numbers. The method section on the home page is
+# written from them, so the page cannot describe a different rule.
 HIGH_SCORE = 3
 MEDIUM_SCORE = 2
 WEEKEND_SCORE = 2
+EVE_SCORE = 2
+HOLIDAY_SCORE = 1
+RETURN_SCORE = 2
+SCHOOL_EDGE_SCORE = 2
+SCHOOL_INSIDE_SCORE = 1
 TIMEOUT = 30
 CAMERA_ATTEMPTS = 2
 
@@ -143,21 +171,95 @@ def parse_ics(text):
 
 
 def fetch_holidays():
-    sg = {}
+    """Return (sg, my, sources): holiday names by date for each side, and for
+    each (side, date) where the entry came from.
+
+    The Google calendars cover every year without upkeep but are not official,
+    so an entry in data/facts.json always wins and brings its official source.
+    """
+    sg, my, sources = {}, {}, {}
     for date, summary, desc in parse_ics(get(SG_ICS).text):
         if desc.startswith("Public holiday"):
             sg[date] = clean_name(summary)
-    my = {}
+            sources[("sg", date)] = google_source("singapore")
     for date, summary, desc in parse_ics(get(MY_ICS).text):
         first = desc.split("\n")[0]
         national = first.startswith("Public holiday") and " in " not in first
         johor = first.startswith("Public holiday in") and "Johor" in first
         if national or johor:
             my[date] = clean_name(summary)
-    for h in FACTS.get("extra_public_holidays", []):
-        cal = sg if h["side"] == "sg" else my
-        cal.setdefault(dt.date.fromisoformat(h["date"]), h["name"])
-    return sg, my
+            sources[("my", date)] = google_source("malaysia")
+    apply_fact_holidays(sg, my, sources)
+    return sg, my, sources
+
+
+def google_source(country):
+    return {"source": GOOGLE_CALENDAR_PAGE.format(country), "source_name": "Google holiday calendar (unofficial)",
+            "checked": TODAY.isoformat(), "official": False}
+
+
+def apply_fact_holidays(sg, my, sources):
+    for h in FACTS["public_holidays"]:
+        date = dt.date.fromisoformat(h["date"])
+        (sg if h["side"] == "sg" else my)[date] = h["name"]
+        sources[(h["side"], date)] = {"source": h["source"], "source_name": h["source_name"], "checked": h["checked"],
+                                      "official": h.get("verified", True), "note": h.get("note")}
+    for h in FACTS["not_public_holidays"]:
+        date = dt.date.fromisoformat(h["date"])
+        (sg if h["side"] == "sg" else my).pop(date, None)
+        sources.pop((h["side"], date), None)
+
+
+def fetch_reader_count():
+    """Confirmed readers, counted by the site itself, or None.
+
+    Runs only where EXPORT_KEY is set, which is the weekly Action. Any failure
+    means the sponsor page shows no reader figure, never a guess.
+    """
+    key = os.environ.get("EXPORT_KEY")
+    if not key:
+        return None
+    try:
+        data = get(SITE_URL + STATS_PATH, headers={"Authorization": f"Bearer {key}"}).json()
+        return {"confirmed": int(data["confirmed"]), "counted": data["counted_at"][:10]}
+    except (requests.RequestException, KeyError, ValueError, TypeError) as e:
+        print(f"reader count not available: {e}")
+        return None
+
+
+class StaleCheckout(Exception):
+    """This checkout lacks issues the live site has already published."""
+
+
+def fetch_live_archive():
+    return get(SITE_URL + LIVE_ARCHIVE_PATH).json()
+
+
+def missing_from_checkout(local, published):
+    """Dates of published issues that the local archive does not list."""
+    have = {m["date"] for m in local}
+    return sorted(m["date"] for m in published if m["date"] not in have)
+
+
+def check_archive_is_current(local, fetch=fetch_live_archive):
+    """Refuse to build from a checkout that is behind the live site.
+
+    An issue's number and the "issues published" figure are counted from the
+    local archive, so a stale checkout would reuse numbers the live site has
+    already given out and drop those issues from the archive, the feed and
+    the sitemap. Example: on 24 Dec 2026 a copy holding issues 1 to 6 built
+    "issue 7" while the live site was on issue 13. A live site that cannot be
+    read is reported and skipped, so an outage does not cancel a Sunday.
+    """
+    try:
+        missing = missing_from_checkout(local, fetch())
+    except (requests.RequestException, ValueError, KeyError, TypeError) as e:
+        print(f"live archive not readable, so this checkout was not compared with it: {e}")
+        return
+    if missing:
+        raise StaleCheckout(
+            f"{SITE_URL} has published {len(missing)} issue(s) this checkout lacks ({', '.join(missing)}). "
+            "Pull the latest main branch before building, or the new issue takes a number that is already used.")
 
 
 def clean_name(summary):
@@ -179,17 +281,12 @@ def fetch_fx():
     }
 
 
-# ---------- forecast ----------
+# ---------- risk rule ----------
 
 def school_ranges():
     out = []
     for r in FACTS["school_holidays"]:
-        out.append({
-            "side": r["side"],
-            "label": r["label"],
-            "start": dt.date.fromisoformat(r["start"]),
-            "end": dt.date.fromisoformat(r["end"]),
-        })
+        out.append(dict(r, start=dt.date.fromisoformat(r["start"]), end=dt.date.fromisoformat(r["end"])))
     return out
 
 
@@ -202,12 +299,13 @@ def level(score):
 
 
 def forecast_day(d, sg_ph, my_ph, ranges):
-    """Rule-based jam risk for one day, for each direction.
+    """Jam risk for one day and each direction, from the calendar alone.
 
-    The rules encode the commute pattern ICA describes every long weekend:
-    traffic to Johor builds on the eve of a day off, traffic back to Singapore
-    builds on the last day off, and school holidays on either side lift the
-    whole fortnight.
+    The rules assume that traffic to Johor builds on the eve of a day off,
+    that traffic back to Singapore builds on the last day off, and that
+    school holidays on either side lift every day inside them. That split by
+    direction is this site's own assumption. Nothing here measures or
+    predicts a queue.
     """
     to_jb, to_sg, why = 0, 0, []
     prev, nxt = d - dt.timedelta(days=1), d + dt.timedelta(days=1)
@@ -218,35 +316,38 @@ def forecast_day(d, sg_ph, my_ph, ranges):
     wd = d.weekday()
     if wd == 4:
         to_jb += WEEKEND_SCORE
-        why.append("Friday evening exodus")
+        why.append("Friday evening before the weekend")
     if wd == 5:
         to_jb += WEEKEND_SCORE
-        why.append("Saturday morning crowd")
+        why.append("Saturday, first day of the weekend")
     if wd == 6:
         to_sg += WEEKEND_SCORE
-        why.append("Sunday evening return")
+        why.append("Sunday, last day of the weekend")
+    eves, todays = {}, {}
     for cal, name in ((sg_ph, "Singapore"), (my_ph, "Johor")):
         if nxt in cal:
-            to_jb += 2
-            why.append(f"eve of {cal[nxt]} in {name}")
+            to_jb += EVE_SCORE
+            eves.setdefault(cal[nxt], []).append(name)
         if d in cal:
-            to_jb += 1
-            to_sg += 1
-            why.append(f"{cal[d]} in {name}")
+            to_jb += HOLIDAY_SCORE
+            to_sg += HOLIDAY_SCORE
+            todays.setdefault(cal[d], []).append(name)
+    why += [f"eve of {holiday} in {' and '.join(sides)}" for holiday, sides in eves.items()]
+    why += [f"{holiday} in {' and '.join(sides)}" for holiday, sides in todays.items()]
     if is_off(d) and not is_off(nxt) and (d in sg_ph or d in my_ph or prev in sg_ph or prev in my_ph):
-        to_sg += 2
-        why.append("last day of the break, return jam")
+        to_sg += RETURN_SCORE
+        why.append("last day of the break")
     for r in ranges:
         side = "Singapore" if r["side"] == "sg" else "Johor"
         if d == r["start"] - dt.timedelta(days=1) or d == r["start"]:
-            to_jb += 2
+            to_jb += SCHOOL_EDGE_SCORE
             why.append(f"{side} school holidays begin")
         elif d == r["end"]:
-            to_sg += 2
+            to_sg += SCHOOL_EDGE_SCORE
             why.append(f"{side} school holidays end")
         elif r["start"] < d < r["end"]:
-            to_jb += 1
-            to_sg += 1
+            to_jb += SCHOOL_INSIDE_SCORE
+            to_sg += SCHOOL_INSIDE_SCORE
             if f"{side} school holidays" not in why:
                 why.append(f"{side} school holidays")
     return {
@@ -258,12 +359,36 @@ def forecast_day(d, sg_ph, my_ph, ranges):
     }
 
 
+def advisory_ranges():
+    return [dict(a, start=dt.date.fromisoformat(a["start"]), end=dt.date.fromisoformat(a["end"])) for a in FACTS["advisories"]]
+
+
+def risk_day(d, sg_ph, my_ph, ranges, advisories):
+    """The level shown for one day: the calendar rule, lifted to the level of
+    any official advisory that covers the day.
+
+    An agency's own forecast outranks a count of calendar entries. Without
+    this, Mon 4 Jan 2027 showed Low beside ICA's advisory of heavy traffic
+    from 24 Dec to 4 Jan. An advisory lifts a day only when its entry in
+    data/facts.json carries a "level".
+    """
+    f = forecast_day(d, sg_ph, my_ph, ranges)
+    for a in advisories:
+        if not a.get("level") or not a["start"] <= d <= a["end"]:
+            continue
+        for direction in ("to_jb", "to_sg"):
+            f[direction] = max(f[direction], a["level"], key=LEVEL_ORDER.get)
+        if a["why"] not in f["why"]:
+            f["why"].insert(0, a["why"])
+    return f
+
+
 def forecast(sg_ph, my_ph):
-    ranges = school_ranges()
-    days = [forecast_day(TODAY + dt.timedelta(days=i), sg_ph, my_ph, ranges) for i in range(1, WINDOW_DAYS + 1)]
+    ranges, advisories = school_ranges(), advisory_ranges()
+    days = [risk_day(TODAY + dt.timedelta(days=i), sg_ph, my_ph, ranges, advisories) for i in range(1, WINDOW_DAYS + 1)]
     beyond = []
     for i in range(WINDOW_DAYS + 1, LOOKAHEAD_DAYS + 1):
-        f = forecast_day(TODAY + dt.timedelta(days=i), sg_ph, my_ph, ranges)
+        f = risk_day(TODAY + dt.timedelta(days=i), sg_ph, my_ph, ranges, advisories)
         if HIGH in (f["to_jb"], f["to_sg"]):
             beyond.append(f)
     # Keep the worst days, so Christmas or Chinese New Year outrank the
@@ -273,21 +398,101 @@ def forecast(sg_ph, my_ph):
     return days, beyond
 
 
-def rule_changes_in_play():
-    soon, later = [], []
+# ---------- the answer at a glance ----------
+
+def weekend_block(sg_ph, my_ph):
+    """The days the top of the page answers for.
+
+    The coming Saturday and Sunday, any public holiday joined to them on
+    either side of the Causeway, and the day before, because the rule puts the
+    outbound crowd on the eve. Example: built on Sun 27 Dec 2026 with New
+    Year's Day on Friday, the block is Thu 31 Dec to Sun 3 Jan.
+    """
+    day = dt.timedelta(days=1)
+    first = TODAY + day
+    sunday = first + dt.timedelta(days=(6 - first.weekday()) % 7)
+    block = [sunday - day, sunday]
+
+    def is_holiday(d):
+        return d in sg_ph or d in my_ph
+
+    for _ in range(MAX_BRIDGE_DAYS):
+        if is_holiday(block[0] - day):
+            block.insert(0, block[0] - day)
+        if is_holiday(block[-1] + day):
+            block.append(block[-1] + day)
+    block.insert(0, block[0] - day)
+    return [d for d in block if d > TODAY]
+
+
+def worst(rows, key):
+    top = max((r[key] for r in rows), key=LEVEL_ORDER.get)
+    return {"level": top, "days": [r["date"] for r in rows if r[key] == top]}
+
+
+def glance(sg_ph, my_ph):
+    ranges, advisories = school_ranges(), advisory_ranges()
+    rows = [risk_day(d, sg_ph, my_ph, ranges, advisories) for d in weekend_block(sg_ph, my_ph)]
+    return {
+        "rows": rows,
+        "first": rows[0]["date"],
+        "last": rows[-1]["date"],
+        "long": any(r["date"] in sg_ph or r["date"] in my_ph for r in rows),
+        "to_jb": worst(rows, "to_jb"),
+        "to_sg": worst(rows, "to_sg"),
+    }
+
+
+def holidays_ahead(sg_ph, my_ph, sources):
+    """Public and school holidays that touch the next GLANCE_DAYS days."""
+    end = TODAY + dt.timedelta(days=GLANCE_DAYS)
+    by_date = {}
+    for side, cal in (("sg", sg_ph), ("my", my_ph)):
+        for d, name in cal.items():
+            if TODAY <= d <= end:
+                by_date.setdefault(d, {"date": d, "names": {}, "sources": [], "notes": []})
+                by_date[d]["names"][side] = name
+                by_date[d]["sources"].append(sources[(side, d)])
+    for h in FACTS["not_public_holidays"]:
+        d = dt.date.fromisoformat(h["date"])
+        if TODAY <= d <= end:
+            by_date.setdefault(d, {"date": d, "names": {}, "sources": [], "notes": []})
+            by_date[d]["notes"].append(h["note"])
+            by_date[d]["sources"].append(h)
+    school = [r for r in school_ranges() if r["start"] <= end and r["end"] >= TODAY]
+    return [by_date[d] for d in sorted(by_date)], school, end
+
+
+def advisories_now():
+    end = TODAY + dt.timedelta(days=GLANCE_DAYS)
+    return [a for a in advisory_ranges() if a["start"] <= end and a["end"] >= TODAY]
+
+
+def rule_groups():
+    """Dated rule changes, split by how soon they matter.
+
+    ahead: start inside the next GLANCE_DAYS days, the ones the glance shows.
+    recent: already in force, started within RULE_HISTORY_DAYS.
+    later: further out than the glance.
+    """
+    ahead, recent, later = [], [], []
     for r in FACTS["rule_changes"]:
         date = dt.date.fromisoformat(r["date"])
         item = dict(r, when=date)
-        if date <= TODAY + dt.timedelta(days=LOOKAHEAD_DAYS):
-            soon.append(item)
+        if date < TODAY:
+            if (TODAY - date).days <= RULE_HISTORY_DAYS:
+                recent.append(item)
+        elif date <= TODAY + dt.timedelta(days=GLANCE_DAYS):
+            ahead.append(item)
         else:
             later.append(item)
-    soon.sort(key=lambda x: x["when"])
-    later.sort(key=lambda x: x["when"])
-    return soon, later
+    for group in (ahead, recent, later):
+        group.sort(key=lambda x: x["when"])
+    recent.reverse()
+    return ahead, recent, later
 
 
-# ---------- rendering helpers ----------
+# ---------- words ----------
 
 def fmt(d):
     return d.strftime("%a %-d %b")
@@ -295,6 +500,35 @@ def fmt(d):
 
 def fmt_long(d):
     return d.strftime("%A %-d %B %Y")
+
+
+def fmt_iso(iso):
+    return dt.date.fromisoformat(iso).strftime("%-d %b %Y")
+
+
+def span(a, b):
+    """'Fri 25 to Sun 27 Dec', or 'Thu 31 Dec to Sun 3 Jan' across a month end."""
+    if a == b:
+        return fmt(a)
+    if a.month == b.month:
+        return f"{a.strftime('%a %-d')} to {fmt(b)}"
+    return f"{fmt(a)} to {fmt(b)}"
+
+
+def short_span(a, b):
+    """'25 to 27 Dec', or '31 Dec to 3 Jan' across a month end."""
+    if a == b:
+        return a.strftime("%-d %b")
+    if a.month == b.month:
+        return f"{a.day} to {b.strftime('%-d %b')}"
+    return f"{a.strftime('%-d %b')} to {b.strftime('%-d %b')}"
+
+
+def join_and(items):
+    items = list(items)
+    if len(items) <= 1:
+        return "".join(items)
+    return ", ".join(items[:-1]) + " and " + items[-1]
 
 
 def esc(s):
@@ -305,124 +539,397 @@ def badge(lvl):
     return f'<span class="risk risk-{lvl.lower()}">{lvl}</span>'
 
 
-def headline(days, soon):
-    worst = max(days, key=lambda f: (f["to_jb"] == HIGH) + (f["to_sg"] == HIGH) + 0.5 * ((f["to_jb"] == MEDIUM) + (f["to_sg"] == MEDIUM)))
-    worst_txt = f"Worst day in the next fortnight: {fmt(worst['date'])}" if HIGH in (worst["to_jb"], worst["to_sg"]) else "No long-weekend jam in the next fortnight"
-    change = next((r for r in soon if r["when"] >= TODAY), None)
-    change_txt = f"{r_date(change)}: {change['title']}" if change else "No rule changes due"
-    return worst_txt, change_txt
+def direction_words(w):
+    if w["level"] == LOW:
+        return "Low on every day shown"
+    return f"{w['level']} on {join_and(fmt(d) for d in w['days'])}"
+
+
+def weekend_name(g):
+    return "This long weekend" if g["long"] else "This weekend"
+
+
+def answer_line(g):
+    return f"To JB: {direction_words(g['to_jb'])}. To Singapore: {direction_words(g['to_sg'])}."
+
+
+def subject_line(g):
+    def part(w):
+        if w["level"] == LOW:
+            return "Low"
+        return f"{w['level']} ({', '.join(d.strftime('%a') for d in w['days'])})"
+    return f"Causeway {short_span(g['first'], g['last'])}: to JB {part(g['to_jb'])}, to SG {part(g['to_sg'])}"
 
 
 def rule_tag(r):
-    if r["when"] <= TODAY:
-        return "Already in force"
+    if r.get("last_day"):
+        # A deadline, such as the last day of a price: "from" would mislead.
+        return f"Ended {r['when'].strftime('%-d %b %Y')}" if r["when"] < TODAY else f"Until {fmt_long(r['when'])}"
+    if r["when"] < TODAY:
+        return f"In force since {r['when'].strftime('%-d %b %Y')}"
     if r.get("month_only"):
-        return f"Expected {r['when'].strftime('%B %Y')}, no exact date yet"
+        return f"Expected {r['when'].strftime('%B %Y')}, no date yet"
+    if r["when"] == TODAY:
+        return "From today"
     return f"From {fmt_long(r['when'])}"
 
 
-def r_date(r):
-    if r.get("month_only"):
-        return r["when"].strftime("%B %Y")
-    return fmt(r["when"]) if r["when"].year == TODAY.year else r["when"].strftime("%-d %b %Y")
+def next_change_line(ahead):
+    if not ahead:
+        return "No rule changes are due in the next four weeks."
+    r = ahead[0]
+    when = r["when"].strftime("%B %Y") if r.get("month_only") else fmt(r["when"])
+    return f"Next rule change, {when}: {r['title']}."
 
+
+def is_official(url):
+    return (urlparse(url).hostname or "").endswith(OFFICIAL_HOST_SUFFIXES)
+
+
+def is_reported(item):
+    """True when no source of a fact is a government site."""
+    return not any(is_official(s["source"]) for s in [item] + item.get("also", []))
+
+
+def source_label(item):
+    return "Reported by" if is_reported(item) else "Source"
+
+
+def source_links(item):
+    """'<a>name</a> and <a>name</a>, checked 24 Dec 2026' for one fact."""
+    links = [f'<a href="{esc(item["source"])}">{esc(item["source_name"])}</a>']
+    links += [f'<a href="{esc(s["source"])}">{esc(s["source_name"])}</a>' for s in item.get("also", [])]
+    checked = f', checked {fmt_iso(item["checked"])}' if item.get("checked") else ""
+    return join_and(links) + checked
+
+
+def source_text(item):
+    names = [item["source_name"]] + [s["source_name"] for s in item.get("also", [])]
+    checked = f', checked {fmt_iso(item["checked"])}' if item.get("checked") else ""
+    return join_and(names) + checked
+
+
+def cited(item, names):
+    """The source names of one fact for running text, marked when the fact
+    is known only from the news: 'reported by Bernama, 11 Dec 2026'."""
+    return f"reported by {names}" if is_reported(item) else names
+
+
+def md_source(item):
+    link = f"[{item['source_name']}]({item['source']})"
+    return f"Reported by {link}" if is_reported(item) else link
+
+
+def holiday_words(h):
+    """('Christmas Day', 'Singapore and Johor') for one date in the holiday list."""
+    names = h["names"]
+    where = {"sg": "Singapore", "my": "Johor"}
+    if not names:
+        return "", ""
+    if len(set(names.values())) == 1:
+        return next(iter(names.values())), join_and(where[s] for s in names)
+    return "; ".join(f"{name} ({where[s]})" for s, name in names.items()), ""
+
+
+def holiday_line(h):
+    """'New Year's Day in Singapore. A normal working day in Johor.' as plain text."""
+    name, where = holiday_words(h)
+    what = f"{name} in {where}" if where else name
+    notes = " ".join(h["notes"])
+    if what and notes:
+        return f"{what}. {notes}"
+    return what or notes
+
+
+def school_words(r):
+    """When a school holiday runs, said from today's point of view."""
+    if r["start"] <= TODAY:
+        return f"until {fmt(r['end'])}"
+    return f"{fmt(r['start'])} to {fmt(r['end'])}"
+
+
+def sponsor_for(date):
+    for s in SPONSORS:
+        if s["issue"] == date.isoformat():
+            return s
+    return None
+
+
+# ---------- page shell ----------
 
 STYLE = """
-:root{--bg:#ffffff;--ink:#111827;--muted:#6b7280;--line:#e5e7eb;--soft:#f6f7f9;--accent:#0f5c9c;--accent-ink:#ffffff;
---high-bg:#fee4e2;--high-ink:#912018;--med-bg:#fef0c7;--med-ink:#93370d;--low-bg:#d1fadf;--low-ink:#05603a}
+:root{--paper:#f6f4ee;--card:#ffffff;--ink:#14201b;--muted:#55615b;--line:#d8d4c7;--sign:#0b5a3c;--sign-deep:#084a31;--lane:#f2c230;
+--high:#b42318;--med:#f2c230;--med-ink:#3b2a00;--low:#dcefe3;--low-ink:#0b5a3c;--soft:#fbf9f3}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 ui-sans-serif,-apple-system,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif}
-a{color:var(--accent)}img{max-width:100%;height:auto;display:block}
-.wrap{max-width:720px;margin:0 auto;padding:0 16px}
-header.top{border-bottom:1px solid var(--line)}header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;padding:14px 16px;flex-wrap:wrap}
-.brand{font-weight:700;text-decoration:none;color:var(--ink);font-size:18px;letter-spacing:-.01em}
-nav{display:flex;flex-wrap:wrap;gap:4px 14px}nav a{font-size:14px;text-decoration:none;color:var(--muted)}nav a:hover{color:var(--ink)}
-h1{font-size:34px;line-height:1.15;letter-spacing:-.02em;margin:40px 0 12px}h2{font-size:22px;letter-spacing:-.01em;margin:40px 0 10px}h3{font-size:17px;margin:22px 0 6px}
-p.lead{font-size:18px;color:#374151;margin:0 0 24px}.muted{color:var(--muted)}small,.small{font-size:13.5px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:24px 0}.stat{border:1px solid var(--line);border-radius:10px;padding:14px}
-.stat b{display:block;font-size:22px;letter-spacing:-.01em}.stat span{font-size:13px;color:var(--muted)}
-@media(max-width:560px){.stats{grid-template-columns:1fr}h1{font-size:28px}}
-.box{border:1px solid var(--line);border-radius:12px;padding:18px;background:var(--soft)}
-form.sub{display:flex;gap:8px;flex-wrap:wrap}form.sub input{flex:1 1 220px;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font:inherit}
-button,.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:8px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none;display:inline-block}
-.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
-table{width:100%;border-collapse:collapse;font-size:14.5px}th,td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
-tr.weekend td{background:var(--soft)}
-.risk{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12.5px;font-weight:600;white-space:nowrap}
-.risk-high{background:var(--high-bg);color:var(--high-ink)}.risk-medium{background:var(--med-bg);color:var(--med-ink)}.risk-low{background:var(--low-bg);color:var(--low-ink)}
-.cams{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.cams{grid-template-columns:1fr}}
-.cam img{border-radius:8px;border:1px solid var(--line)}.cam figcaption{font-size:13px;color:var(--muted);margin-top:4px}
-.rule{border-left:3px solid var(--accent);padding:2px 0 2px 14px;margin:14px 0}.rule b{display:block}
-.oneline{font-size:18px;font-weight:600;margin:6px 0}
-ul.archive{list-style:none;padding:0}ul.archive li{padding:8px 0;border-bottom:1px solid var(--line)}
-footer{border-top:1px solid var(--line);margin-top:48px;padding:24px 0 40px;color:var(--muted);font-size:13.5px}
-.sponsor{border:1px dashed #cbd5e1;border-radius:12px;padding:16px;margin:12px 0}
-.kicker{font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 ui-sans-serif,-apple-system,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif}
+a{color:var(--sign);text-underline-offset:2px}a:hover{color:var(--sign-deep)}
+img{max-width:100%;height:auto;display:block}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:4px}
+.skip{position:absolute;left:-999px;top:8px;background:var(--ink);color:#fff;padding:10px 14px;border-radius:8px;z-index:5}.skip:focus{left:8px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}.read{max-width:720px}
+header.top{background:var(--card);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 18px;padding-top:4px;padding-bottom:4px}
+.brand{font-weight:800;font-size:19px;letter-spacing:-.01em;color:var(--ink);text-decoration:none;padding:10px 0;display:inline-flex;align-items:center;gap:9px}
+nav{display:flex;flex-wrap:wrap;gap:0 11px}
+nav a{font-size:14.5px;font-weight:600;color:var(--muted);text-decoration:none;padding:11px 0;min-height:44px;display:inline-flex;align-items:center}
+nav a:hover{color:var(--ink);text-decoration:underline}
+h1{font-size:27px;line-height:1.12;letter-spacing:-.025em;font-weight:800;margin:18px 0 8px;max-width:26ch}
+h2{font-size:23px;line-height:1.2;letter-spacing:-.015em;font-weight:800;margin:40px 0 12px}
+h2::before{content:"";display:block;width:34px;height:5px;border-radius:3px;background:var(--lane);margin-bottom:10px}
+h3{font-size:17px;margin:20px 0 4px}
+p.lead{font-size:16.5px;color:#33403a;margin:0 0 6px;max-width:60ch}
+.muted{color:var(--muted)}.small{font-size:14.5px}.sub{color:var(--muted);font-size:15px;margin:-6px 0 12px}
+.kicker{font-size:12.5px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;color:var(--muted);margin:22px 0 0}
+.kicker+h1{margin-top:6px}
+.top-grid{display:grid;gap:22px;margin-top:16px}
+.board{background:var(--sign);color:#fff;border-radius:18px;padding:22px 18px 18px;box-shadow:inset 0 0 0 5px var(--sign),inset 0 0 0 7px rgba(255,255,255,.92),0 14px 26px -18px rgba(8,74,49,.75)}
+.board :focus-visible{outline-color:#fff}
+.board .kicker{color:#cfe6d9;margin:0}
+.board h2{margin:4px 0 14px;font-size:28px;line-height:1.08;letter-spacing:-.02em}.board h2::before{display:none}
+.board h2 span{display:block;font-size:17px;font-weight:600;letter-spacing:0;color:#e6f2eb;margin-top:5px}
+.stale{background:var(--lane);color:var(--med-ink);border-radius:10px;padding:10px 12px;font-weight:700;font-size:15px;margin:0 0 12px}
+.dirs{display:grid;gap:10px;margin:0 0 16px}
+.dir{background:rgba(255,255,255,.11);border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:3px 10px;align-items:center}
+.dir .route{font-weight:800;font-size:16.5px}.dir .when{grid-column:1/-1;font-size:15.5px;color:#e6f2eb}
+table.days{width:100%;border-collapse:collapse;font-size:15.5px}
+table.days thead th{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:#cfe6d9;font-weight:700;padding:0 0 6px}
+table.days th{text-align:left}
+table.days tbody th,table.days td{padding:10px 0 0;border-top:1px solid rgba(255,255,255,.24);vertical-align:middle}
+table.days .lv{text-align:center;width:86px}
+table.days tr.why td{border-top:0;padding:3px 0 10px;font-size:14.5px;color:#dcebe3}
+.risk{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13.5px;font-weight:800;white-space:nowrap;line-height:1.4}
+.risk-high{background:var(--high);color:#fff}.risk-medium{background:var(--med);color:var(--med-ink)}.risk-low{background:var(--low);color:var(--low-ink)}
+.board .risk{box-shadow:0 0 0 2px rgba(255,255,255,.9)}
+.advice{background:#fff;color:var(--ink);border-radius:12px;padding:12px 14px;margin:16px 0 0;font-size:15.5px}.advice b{display:block;margin:2px 0}
+.board-note{font-size:14px;color:#dcebe3;margin:14px 0 0}.board-note a{color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 16px}
+.card>h2:first-child{margin-top:0}
+ul.facts{list-style:none;margin:0;padding:0}
+ul.facts li{padding:11px 0;border-top:1px solid var(--line)}ul.facts li:first-child{border-top:0;padding-top:2px}
+.facts .when{display:block;font-weight:800}.facts .what{display:block}
+.src{display:block;font-size:13.5px;color:var(--muted);margin-top:4px}
+.tag{display:inline-block;margin-right:6px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;background:#fdf3cf;color:#5a4300;border-radius:6px;padding:2px 7px}
+.rules{display:grid;gap:14px}
+.rule{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--sign);border-radius:12px;padding:14px 16px}
+.rule b{display:block;font-size:17.5px;line-height:1.3;margin:6px 0 4px}.rule p{margin:0}
+ol.fortnight{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+ol.fortnight li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:11px 14px;border-top:1px solid var(--line);align-items:center}
+ol.fortnight li:first-child{border-top:0}ol.fortnight li.weekend{background:var(--soft)}
+.fortnight .d{font-weight:800}.fortnight .lv{display:flex;gap:6px;align-items:center;font-size:12.5px;font-weight:700;color:var(--muted)}
+.fortnight .why{grid-column:1/-1;font-size:14.5px;color:var(--muted)}
+label{font-weight:700;font-size:15px;display:block;margin-bottom:4px}
+input,textarea,select{width:100%;padding:12px 13px;border:1.5px solid #7d8780;border-radius:10px;font:inherit;background:#fff;color:var(--ink);min-height:48px}
+textarea{min-height:130px;resize:vertical}
+button,.btn{background:var(--sign);color:#fff;border:0;border-radius:10px;padding:12px 18px;font:inherit;font-weight:800;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;min-height:48px}
+button:hover,.btn:hover{background:var(--sign-deep);color:#fff}
+.btn.ghost{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}.btn.ghost:hover{background:var(--ink);color:#fff}
+form.sub{display:grid;gap:10px;margin:12px 0 0}form.stack{display:grid;gap:14px;margin:14px 0 0}
+.msg{font-size:15px;font-weight:600;margin:10px 0 0;min-height:1.5em}
+.share{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.oneline{font-size:21px;font-weight:800;margin:6px 0;letter-spacing:-.01em}
+.cams{display:grid;gap:12px}.cam{margin:0}.cam img{border-radius:10px;border:1px solid var(--line)}.cam figcaption{font-size:13.5px;color:var(--muted);margin-top:4px}
+.slot{border:2px dashed #b9b4a3;border-radius:14px;padding:16px;background:var(--soft)}.slot p{margin:6px 0 0}
+ul.archive{list-style:none;padding:0;margin:0}ul.archive li{padding:10px 0;border-top:1px solid var(--line)}ul.archive li:first-child{border-top:0}
+table.method{width:100%;border-collapse:collapse;font-size:15.5px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+table.method th,table.method td{text-align:left;padding:9px 12px;border-top:1px solid var(--line);vertical-align:top}
+table.method thead th{border-top:0;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+table.method td.n{white-space:nowrap;font-weight:800;font-variant-numeric:tabular-nums}
+.figures{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin:14px 0}
+.figure{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.figure b{display:block;font-size:36px;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.figure span{display:block;font-weight:700;margin-top:8px}.figure small{display:block;color:var(--muted);font-size:13.5px;margin-top:2px}
+footer{border-top:1px solid var(--line);margin-top:56px;padding:24px 0 44px;color:var(--muted);font-size:14.5px;background:var(--card)}
+footer p{max-width:72ch}footer nav{margin-bottom:6px}
+@media(min-width:560px){h1{font-size:34px;margin-top:26px}p.lead{font-size:18px}nav{gap:0 18px}nav a{font-size:15px}form.sub{grid-template-columns:1fr auto;align-items:end}.cams{grid-template-columns:1fr 1fr}.card{padding:22px}.board{padding:26px 24px 22px}}
+@media(min-width:860px){.rules{grid-template-columns:1fr 1fr}}
+@media(min-width:960px){.top-grid{grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:start}h1{font-size:46px}.board h2{font-size:34px}}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 """
 
+SCRIPT = """
+(function(){
+  function wire(formId,msgId,url,done,off,bad){
+    var f=document.getElementById(formId);if(!f){return}
+    var m=document.getElementById(msgId);
+    f.addEventListener('submit',function(e){
+      e.preventDefault();
+      var data={};new FormData(f).forEach(function(v,k){data[k]=v});
+      m.textContent='Sending...';
+      fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)})
+        .then(function(r){
+          if(r.status===200){m.textContent=done;f.reset();return}
+          if(r.status===503){
+            r.json().then(function(j){m.textContent=j&&j.reason==='try_later'?'We could not send the email just now. Try again in a few minutes.':off})
+              .catch(function(){m.textContent=off});
+            return}
+          if(r.status===429){m.textContent='Too many tries from this connection. Wait a few minutes, then try again.';return}
+          m.textContent=bad;
+        }).catch(function(){m.textContent='We could not reach the server. Try again in a minute.'});
+    });
+  }
+  wire('subform','submsg','/api/subscribe',
+    'Check your inbox. If that address can receive mail, a link to confirm is on its way.',
+    'Email sign-up is not switched on yet. Use the RSS feed for now.',
+    'That email address did not go through. Check it and try again.');
+  wire('contactform','contactmsg','/api/contact',
+    'Sent. You will get a reply at the address you gave.',
+    'The contact form is not switched on yet. Nothing was sent.',
+    'Add a working email address and a message, then send it again.');
+  var c=document.getElementById('copylink');
+  if(c&&navigator.clipboard){
+    c.hidden=false;
+    c.addEventListener('click',function(){navigator.clipboard.writeText(c.getAttribute('data-url')).then(function(){c.textContent='Link copied'})});
+  }
+  var s=document.getElementById('stale');
+  if(s&&Date.now()>new Date(s.getAttribute('data-last')+'T23:59:59+08:00').getTime()){s.hidden=false}
+})();
+"""
 
-def page(title, body, description):
+ICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b5a3c'/%3E%3Crect x='3.5' y='3.5' width='25' height='25' rx='4.5' fill='none' stroke='%23fff' stroke-width='1.6'/%3E%3Cpath d='M8 20h16' stroke='%23f2c230' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M8 13h16' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E"
+BRAND_MARK = '<svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0b5a3c"/><rect x="3.5" y="3.5" width="25" height="25" rx="4.5" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M8 20h16" stroke="#f2c230" stroke-width="3" stroke-linecap="round"/><path d="M8 13h16" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>'
+SHARE_CARD_SIZE = (1200, 630)
+
+
+def page(title, body, description, path, image=None, json_ld=None, index=True):
+    url = SITE_URL + path
+    image_tags = ""
+    if image:
+        image_tags = (f'<meta property="og:image" content="{SITE_URL}{image}"><meta property="og:image:width" content="{SHARE_CARD_SIZE[0]}">'
+                      f'<meta property="og:image:height" content="{SHARE_CARD_SIZE[1]}"><meta name="twitter:card" content="summary_large_image">')
+    ld = ""
+    if json_ld:
+        # "</" inside the JSON would end the script element early.
+        safe = json.dumps(json_ld).replace("</", "<\\/")
+        ld = f'<script type="application/ld+json">{safe}</script>'
+    robots = "" if index else '<meta name="robots" content="noindex">'
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{esc(title)}</title><meta name="description" content="{esc(description)}">
+<title>{esc(title)}</title><meta name="description" content="{esc(description)}">{robots}
+<link rel="canonical" href="{url}">
 <link rel="alternate" type="application/rss+xml" title="{SITE_NAME}" href="{SITE_URL}/feed.xml">
-<meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(description)}">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f5c9c'/%3E%3Cpath d='M4 20h24M4 14h24' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
+<meta property="og:site_name" content="{SITE_NAME}"><meta property="og:type" content="article"><meta property="og:url" content="{url}">
+<meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(description)}">{image_tags}
+<meta name="theme-color" content="#0b5a3c"><link rel="icon" href="{ICON}">{ld}
 <style>{STYLE}</style></head>
 <body>
-<header class="top"><div class="wrap"><a class="brand" href="/">{SITE_NAME}</a>
-<nav><a href="/#latest">Latest</a><a href="/#archive">Archive</a><a href="/#method">Method</a><a href="/#sponsor">Sponsor</a><a href="/feed.xml">RSS</a></nav></div></header>
-<main class="wrap">
+<a class="skip" href="#main">Skip to this weekend's risk</a>
+<header class="top"><div class="wrap"><a class="brand" href="/">{BRAND_MARK}{SITE_NAME}</a>
+<nav aria-label="Main"><a href="/#latest">Weekend</a><a href="/#holidays">Holidays</a><a href="/#rules">Rules</a><a href="/#archive">Archive</a><a href="/sponsor">Sponsor</a></nav></div></header>
+<main class="wrap" id="main">
 {body}
 </main>
 <footer><div class="wrap">
-<p>{SITE_NAME} is a public good. A script builds it every Sunday at 6 pm Singapore time from data.gov.sg traffic cameras, the public holiday calendars of both countries, MOE and KPM school calendars, ICA media releases and ECB exchange rates. No human edits an issue before it goes out, so check anything you plan a trip around against the linked source.</p>
-<p>The forecast is a set of rules, it is not live traffic. For the live picture use the camera images above or call ICA's CHECK-TIPS line on 6863 0117. Source code: <a href="{REPO_URL}">GitHub</a>.</p>
+<nav aria-label="Footer"><a href="/#method">How the risk level works</a><a href="/privacy">Privacy</a><a href="/sponsor">Sponsor</a><a href="/feed.xml">RSS</a><a href="{REPO_URL}">Source code</a></nav>
+<p>A script builds {SITE_NAME} every Sunday at 6 pm Singapore time from LTA traffic cameras, official holiday and school calendars, and dated government and news releases. Nobody edits an issue before it goes out, so check anything you plan a trip around against the linked source.</p>
+<p>The risk level is a calendar rule. It doesn't measure traffic and it doesn't give queue times. For the live picture, use <a href="{LIVE_CAMERAS_URL}">LTA's checkpoint cameras</a>.</p>
 </div></footer>
+<script>{SCRIPT}</script>
 </body></html>"""
 
 
-# ---------- issue rendering ----------
+# ---------- sections ----------
 
-def render_forecast_table(days):
+def render_board(ctx):
+    g = ctx["glance"]
+
+    def direction(route, w):
+        days = "every day shown" if w["level"] == LOW else "on " + join_and(fmt(d) for d in w["days"])
+        return f'<div class="dir"><span class="route">{route}</span>{badge(w["level"])}<span class="when">{days}</span></div>'
+
+    # The reasons get a row of their own so they can use the full width of a phone.
+    rows = "".join(
+        f'<tr><th scope="row">{fmt(r["date"])}</th><td class="lv">{badge(r["to_jb"])}</td><td class="lv">{badge(r["to_sg"])}</td></tr>'
+        f'<tr class="why"><td colspan="3">{esc("; ".join(r["why"]) or "An ordinary working day")}</td></tr>' for r in g["rows"])
+    advice = "".join(
+        f'<div class="advice"><span class="tag">Official advisory, {short_span(a["start"], a["end"])}</span><b>{esc(a["title"])}</b>{esc(a["body"])}'
+        f'<span class="src">Source: {source_links(a)}</span></div>' for a in ctx["advisories"])
+    return f"""<section class="board" aria-labelledby="glance-h">
+<p class="stale" id="stale" data-last="{g['last'].isoformat()}" hidden>This weekend has passed. The next issue is built on Sunday at 6 pm Singapore time.</p>
+<p class="kicker">Jam risk, built {fmt(TODAY)} {TODAY.year}</p>
+<h2 id="glance-h">{weekend_name(g)}<span>{span(g['first'], g['last'])}</span></h2>
+<div class="dirs">{direction("Singapore to Johor Bahru", g["to_jb"])}{direction("Johor Bahru to Singapore", g["to_sg"])}</div>
+<table class="days"><thead><tr><th scope="col">Day</th><th scope="col" class="lv">To JB</th><th scope="col" class="lv">To SG</th></tr></thead><tbody>{rows}</tbody></table>
+{advice}
+<p class="board-note">The level comes from the calendar: weekends, public holidays and school holidays on both sides, plus any official traffic advisory. It isn't a queue time. <a href="/#method">See the rule</a> or check <a href="{LIVE_CAMERAS_URL}">LTA's live cameras</a>.</p>
+</section>"""
+
+
+def render_holidays(ctx):
+    public, school, end = ctx["holidays"]
+    items = []
+    for h in public:
+        doubt = "" if all(s.get("official", True) for s in h["sources"]) else '<span class="tag">Not yet on an official list</span> '
+        seen, links = set(), []
+        for s in h["sources"]:
+            if s["source"] not in seen:
+                seen.add(s["source"])
+                links.append(source_links(s))
+        items.append(f'<li><span class="when">{fmt(h["date"])}</span><span class="what">{doubt}{esc(holiday_line(h))}</span>'
+                     f'<span class="src">Source: {"; ".join(links)}</span></li>')
+    public_html = f'<ul class="facts">{"".join(items)}</ul>' if items else "<p>No public holiday on either side in the next four weeks.</p>"
+    rows = []
+    for r in school:
+        note = f' {esc(r["note"])}' if r.get("note") else ""
+        rows.append(f'<li><span class="when">{esc(r["label"])}</span><span class="what">{school_words(r)}.{note}</span>'
+                    f'<span class="src">Source: {source_links(r)}</span></li>')
+    school_html = f'<ul class="facts">{"".join(rows)}</ul>' if rows else "<p>Schools on both sides are in session for the next four weeks.</p>"
+    return f"""<section class="card" id="holidays" aria-labelledby="holidays-h">
+<h2 id="holidays-h">Holidays in the next four weeks</h2>
+<p class="sub">{fmt(TODAY)} to {fmt(end)}, Singapore and Johor</p>
+<h3>Public holidays</h3>{public_html}
+<h3>School holidays</h3>{school_html}
+</section>"""
+
+
+def render_rule(r):
+    news = '<span class="tag">News report</span>' if is_reported(r) else ""
+    return (f'<div class="rule"><span class="tag">{esc(rule_tag(r))}</span>{news}<b>{esc(r["title"])}</b><p>{esc(r["body"])}</p>'
+            f'<span class="src">{source_label(r)}: {source_links(r)}</span></div>')
+
+
+def render_rules_ahead(ctx):
+    ahead = ctx["rules"][0]
+    inner = f'<div class="rules">{"".join(render_rule(r) for r in ahead)}</div>' if ahead else "<p>No rule changes are due in the next four weeks.</p>"
+    return f'<section id="rules" aria-labelledby="rules-h"><h2 id="rules-h">Rule changes in the next four weeks</h2>{inner}</section>'
+
+
+def render_rules_rest(ctx):
+    _, recent, later = ctx["rules"]
+    out = []
+    if later:
+        out.append(f'<h3>Further out</h3><div class="rules">{"".join(render_rule(r) for r in later)}</div>')
+    if recent:
+        out.append(f'<h3>Changed in the last four months</h3><div class="rules">{"".join(render_rule(r) for r in recent)}</div>')
+    standing = "".join(f'<li><span class="when">{esc(r["title"])}</span><span class="what">{esc(r["body"])}</span>'
+                       f'<span class="src">{source_label(r)}: {source_links(r)}</span></li>' for r in FACTS["standing_rules"])
+    out.append(f'<h3>Standing rules</h3><ul class="facts">{standing}</ul>')
+    return "".join(out)
+
+
+def render_fortnight(days):
     rows = []
     for f in days:
         cls = ' class="weekend"' if f["date"].weekday() >= 5 else ""
-        why = "; ".join(f["why"]) if f["why"] else "Normal working day"
-        rows.append(f"<tr{cls}><td><b>{fmt(f['date'])}</b></td><td>{esc(why)}</td><td>{badge(f['to_jb'])}</td><td>{badge(f['to_sg'])}</td></tr>")
-    return f"""<table><thead><tr><th>Date</th><th>What is on</th><th>To JB</th><th>To SG</th></tr></thead><tbody>{''.join(rows)}</tbody></table>"""
+        why = "; ".join(f["why"]) if f["why"] else "An ordinary working day"
+        rows.append(f'<li{cls}><span class="d">{fmt(f["date"])}</span><span class="lv"><span>JB</span>{badge(f["to_jb"])}<span>SG</span>{badge(f["to_sg"])}</span>'
+                    f'<span class="why">{esc(why)}</span></li>')
+    return f'<ol class="fortnight">{"".join(rows)}</ol>'
 
 
 def render_beyond(beyond):
     if not beyond:
-        return "<p>No long-weekend jams in the next four months. Enjoy it.</p>"
+        return "<p>No day in the next four months reaches High.</p>"
     items = []
     for f in beyond:
-        d = "both directions" if f["to_jb"] == HIGH and f["to_sg"] == HIGH else ("to JB" if f["to_jb"] == HIGH else "to SG")
-        items.append(f"<li><b>{fmt(f['date'])}</b>, {d}: {esc('; '.join(f['why']))}</li>")
-    return "<ul>" + "".join(items) + "</ul>"
-
-
-def render_rules(soon, later):
-    out = []
-    for r in soon:
-        tag = rule_tag(r)
-        out.append(f'<div class="rule"><span class="kicker">{esc(tag)}</span><b>{esc(r["title"])}</b>{esc(r["body"])} <a href="{r["source"]}">{esc(r["source_name"])}</a></div>')
-    if later:
-        out.append("<h3>Further out</h3>")
-        for r in later:
-            out.append(f'<div class="rule"><span class="kicker">{esc(r["when"].strftime("%B %Y"))}</span><b>{esc(r["title"])}</b>{esc(r["body"])} <a href="{r["source"]}">{esc(r["source_name"])}</a></div>')
-    out.append("<h3>Standing rules</h3><ul>")
-    for r in FACTS["standing_rules"]:
-        out.append(f'<li><b>{esc(r["title"])}.</b> {esc(r["body"])} <a href="{r["source"]}">{esc(r["source_name"])}</a></li>')
-    out.append("</ul>")
-    return "".join(out)
+        d = "both directions" if f["to_jb"] == HIGH and f["to_sg"] == HIGH else ("to JB" if f["to_jb"] == HIGH else "to Singapore")
+        items.append(f'<li><span class="when">{fmt(f["date"])}, {d}</span><span class="what">{esc("; ".join(f["why"]))}</span></li>')
+    return '<ul class="facts">' + "".join(items) + "</ul>"
 
 
 def render_fx(fx):
     hundred = fx["rate"] * 100
     return f"""<p class="oneline">S$1 = RM{fx['rate']:.4f}</p>
-<p>The Singapore dollar is {week_change(fx)} (RM{fx['week_ago']:.4f} a week ago). Over the last {FX_RANGE_DAYS} days it ranged from RM{fx['low']:.4f} to RM{fx['high']:.4f}. S$100 changes to about RM{hundred:,.0f} at the mid-market rate on {fx['date']}; a money changer takes a cut on top. Rate from the European Central Bank reference series via frankfurter.dev.</p>"""
+<p>The Singapore dollar is {week_change(fx)} (RM{fx['week_ago']:.4f} a week ago). Over the last {FX_RANGE_DAYS} days it ranged from RM{fx['low']:.4f} to RM{fx['high']:.4f}. S$100 changes to about RM{hundred:,.0f} at the mid-market rate on {fmt_iso(fx['date'])}, and a money changer takes a cut on top. <span class="src">Source: European Central Bank reference rates through frankfurter.dev, read {fmt(TODAY)} {TODAY.year}</span></p>"""
 
 
 def week_change(fx):
@@ -433,84 +940,386 @@ def week_change(fx):
 
 
 def render_cams(cams, stamp, folder_rel):
+    if not cams:
+        return f'<p>No camera photo came through at build time. <a href="{LIVE_CAMERAS_URL}">See the live cameras on OneMotoring</a>.</p>'
     figs = []
     for c in cams:
         figs.append(f'<figure class="cam"><img src="/{folder_rel}/{c["file"]}" alt="{esc(c["name"])}" loading="lazy" width="{CAMERA_WIDTH}"><figcaption>{esc(c["name"])}</figcaption></figure>')
     when = dt.datetime.fromisoformat(stamp).strftime("%A %-d %B %Y, %H:%M")
-    return f'<p class="small muted">Captured {when} Singapore time from LTA cameras via data.gov.sg. <a href="{LIVE_CAMERAS_URL}">Live view on OneMotoring</a>.</p><div class="cams">{"".join(figs)}</div>'
+    return f'<p class="sub">One photo from each camera at {when} Singapore time, from LTA through data.gov.sg. They show that moment only. <a href="{LIVE_CAMERAS_URL}">Live view on OneMotoring</a>.</p><div class="cams">{"".join(figs)}</div>'
 
 
-def render_sponsor():
-    return f"""<div class="sponsor"><span class="kicker">Sponsor slot</span>
-<p>This slot is empty this week. One sponsor per issue, S${SPONSOR_PRICE_SGD}, plain text, two lines, no tracking. The reader is someone who crosses the Causeway and plans around it: a money changer, a JB clinic, a car insurer, an e-hailing operator or a mall gets the right eyes. <a href="{SPONSOR_URL}">Book the next issue</a>.</p></div>"""
+def render_sponsor_slot():
+    s = sponsor_for(TODAY)
+    if s:
+        return (f'<div class="slot"><span class="tag">Sponsor</span><p><b>{esc(s["name"])}.</b> {esc(s["line"])} '
+                f'<a href="{esc(s["url"])}" rel="sponsored noopener">{esc(s["link_text"])}</a></p></div>')
+    return (f'<div class="slot"><span class="tag">Sponsor slot</span><p>Nobody has booked this issue. One sponsor per issue, two plain lines, '
+            f'S${SPONSOR_PRICE_SGD}, no tracking. <a href="/sponsor">See what a sponsor gets</a>.</p></div>')
+
+
+def share_text(ctx):
+    g = ctx["glance"]
+    return f"Causeway jam risk, {span(g['first'], g['last'])}. {answer_line(g)} Holidays and rule changes with sources:"
+
+
+def render_share(ctx):
+    url = f"{SITE_URL}/issues/{TODAY.isoformat()}"
+    text = share_text(ctx)
+    whatsapp = "https://wa.me/?text=" + quote(f"{text} {url}", safe="")
+    telegram = f"https://t.me/share/url?url={quote(url, safe='')}&text={quote(text, safe='')}"
+    return f"""<div class="share" aria-label="Share this issue">
+<a class="btn ghost" href="{whatsapp}" rel="noopener">Send on WhatsApp</a>
+<a class="btn ghost" href="{telegram}" rel="noopener">Send on Telegram</a>
+<button class="btn ghost" type="button" id="copylink" data-url="{url}" hidden>Copy link</button>
+</div>"""
+
+
+def render_subscribe():
+    limits = js_limits()
+    return f"""<section class="card" id="subscribe" aria-labelledby="subscribe-h" style="margin-top:28px">
+<h2 id="subscribe-h">Get it by email every Sunday evening</h2>
+<p class="sub">One email a week. We send a link first and add you only after you confirm it, within {limits['CONFIRM_LINK_HOURS']} hours. Every issue has a one-click unsubscribe link. <a href="/privacy">What we store</a>.</p>
+<form class="sub" id="subform" method="post" action="/api/subscribe">
+<div><label for="email">Email address</label><input type="email" id="email" name="email" required autocomplete="email" inputmode="email" maxlength="{limits['MAX_EMAIL_CHARS']}"></div>
+<button type="submit">Send me the link</button>
+</form>
+<p class="msg" id="submsg" role="status" aria-live="polite"></p>
+<p class="small muted" style="margin:0">Prefer no email? Use the <a href="/feed.xml">RSS feed</a>.</p>
+</section>"""
 
 
 def issue_sections(ctx):
-    days, beyond, soon, later, fx, cams, stamp, folder_rel = (ctx[k] for k in ("days", "beyond", "soon", "later", "fx", "cams", "stamp", "folder_rel"))
-    worst_txt, change_txt = headline(days, soon)
+    days, beyond, fx = ctx["days"], ctx["beyond"], ctx["fx"]
     first, last = days[0]["date"], days[-1]["date"]
-    return f"""
-<p class="kicker">Issue {ctx['number']} · {fmt_long(TODAY)}</p>
-<h2 style="margin-top:6px">The fortnight ahead on the Causeway</h2>
-<p class="oneline">{esc(worst_txt)}.</p>
-<p class="oneline">{esc(change_txt)}.</p>
+    return f"""<div class="top-grid"><div>{render_board(ctx)}{render_share(ctx)}</div>{render_holidays(ctx)}</div>
+{render_rules_ahead(ctx)}
+{render_subscribe()}
+<div class="read">
+<h2 id="fortnight">Day by day, {span(first, last)}</h2>
+<p class="sub">High: several crowd-makers land on the same day, or an official advisory covers it, so plan around it. Medium: one does. Low: nothing on the calendar, which still leaves the everyday rush hours. <a href="/#method">The rule behind the levels</a>.</p>
+{render_fortnight(days)}
 
-<h2>Jam forecast, {fmt(first)} to {fmt(last)}</h2>
-<p class="small muted">Rule-based risk from the holiday calendars of both countries and both school calendars. High means plan around it or take the train. Medium means leave early. Low means a normal day.</p>
-{render_forecast_table(days)}
-
-<h2>The next big jams after that</h2>
+<h2>Days that reach High after that</h2>
+<p class="sub">The highest-scoring days in the next four months.</p>
 {render_beyond(beyond)}
 
-<h2>Rules that bite</h2>
-{render_rules(soon, later)}
+<h2>Other rules in force</h2>
+{render_rules_rest(ctx)}
 
 <h2>The ringgit this week</h2>
 {render_fx(fx)}
 
-<h2>The checkpoints at build time</h2>
-{render_cams(cams, stamp, folder_rel)}
+<h2>The checkpoints when this issue was built</h2>
+{render_cams(ctx['cams'], ctx['stamp'], ctx['folder_rel'])}
 
 <h2 id="sponsor-slot">Sponsor</h2>
-{render_sponsor()}
+{render_sponsor_slot()}
+</div>
 """
 
 
+def render_method():
+    record = FACTS["records"]["single_day"]
+    rows = [
+        ("Friday", f"+{WEEKEND_SCORE}", "0"),
+        ("Saturday", f"+{WEEKEND_SCORE}", "0"),
+        ("Sunday", "0", f"+{WEEKEND_SCORE}"),
+        ("The day before a public holiday, counted for each side that has it", f"+{EVE_SCORE}", "0"),
+        ("A public holiday, counted for each side that has it", f"+{HOLIDAY_SCORE}", f"+{HOLIDAY_SCORE}"),
+        ("The last day off of a break that includes a public holiday", "0", f"+{RETURN_SCORE}"),
+        ("The day before a school holiday starts, and its first day", f"+{SCHOOL_EDGE_SCORE}", "0"),
+        ("The last day of a school holiday", "0", f"+{SCHOOL_EDGE_SCORE}"),
+        ("Any other day inside a school holiday, counted for each side", f"+{SCHOOL_INSIDE_SCORE}", f"+{SCHOOL_INSIDE_SCORE}"),
+        ("A day inside an official heavy-traffic advisory, whatever its points", HIGH, HIGH),
+    ]
+    body = "".join(f'<tr><td>{esc(what)}</td><td class="n">{jb}</td><td class="n">{sg}</td></tr>' for what, jb, sg in rows)
+    return f"""<h2 id="method">How the risk level works</h2>
+<p>Each day gets points for each direction from the calendar. {HIGH_SCORE} points or more is High, {MEDIUM_SCORE} is Medium, anything less is Low. One thing outranks the points: when ICA or another agency issues a heavy-traffic advisory, every day it covers shows High in both directions. That is the whole rule.</p>
+<table class="method"><thead><tr><th scope="col">What the calendar says</th><th scope="col">To JB</th><th scope="col">To SG</th></tr></thead><tbody>{body}</tbody></table>
+<p>The level says how many known crowd-makers land on one day. It doesn't measure traffic, and we never publish a queue time or a prediction of one. ICA's advisories name the periods when it expects heavy traffic, which are long weekends and school holidays. Which direction fills on which day, out on the eve and the first day and back on the last day, is our own assumption. Low means the calendar shows nothing unusual, and the everyday rush hours still apply. The busiest day ICA has reported is {fmt_long(dt.date.fromisoformat(record['date']))}, with more than {record['count']:,} crossings at Woodlands and Tuas together. <span class="src">Source: {source_links(record)}</span></p>
+<p>The calendars: Singapore public holidays from MOM, Malaysian and Johor holidays from the federal list, MOE school terms, and the KPM calendar for Group B states, which Johor follows. Dates that aren't on an official list yet come from Google's public holiday calendars and are marked as such. Every dated fact sits in <a href="{REPO_URL}/blob/main/data/facts.json">one file</a> with its source and the day it was last checked.</p>"""
+
+
+# ---------- email and markdown ----------
+
+EMAIL_CHIP = {HIGH: "background:#b42318;color:#ffffff", MEDIUM: "background:#f2c230;color:#3b2a00", LOW: "background:#dcefe3;color:#0b5a3c"}
+
+
+def email_chip(lvl):
+    return f'<span style="{EMAIL_CHIP[lvl]};padding:2px 9px;border-radius:99px;font-size:13px;font-weight:bold;white-space:nowrap">{lvl}</span>'
+
+
+def render_email(ctx):
+    """The issue as an email. send.py swaps UNSUBSCRIBE_PLACEHOLDER for each
+    reader's own link, so the same link sits in the footer and in the
+    List-Unsubscribe header."""
+    g = ctx["glance"]
+    public, school, _ = ctx["holidays"]
+    ahead = ctx["rules"][0]
+    url = f"{SITE_URL}/issues/{TODAY.isoformat()}"
+    cell = "padding:8px 6px 0 0;border-top:1px solid #d8d4c7;vertical-align:top"
+    rows = "".join(
+        f'<tr><td style="{cell}"><b>{fmt(r["date"])}</b></td><td style="{cell}">{email_chip(r["to_jb"])}</td><td style="{cell}">{email_chip(r["to_sg"])}</td></tr>'
+        f'<tr><td colspan="3" style="padding:2px 0 8px;color:#55615b;font-size:13px">{esc("; ".join(r["why"]) or "An ordinary working day")}</td></tr>' for r in g["rows"])
+    advice = "".join(f'<p style="background:#fdf3cf;padding:10px 12px;border-radius:8px"><b>{esc(a["title"])}.</b> {esc(a["body"])} ({source_links(a)})</p>' for a in ctx["advisories"])
+    holiday_items = []
+    for h in public:
+        holiday_items.append(f'<li><b>{fmt(h["date"])}:</b> {esc(holiday_line(h))}</li>')
+    for r in school:
+        holiday_items.append(f'<li><b>{esc(r["label"])}:</b> {school_words(r)}</li>')
+    holidays_html = f'<ul style="padding-left:18px">{"".join(holiday_items)}</ul>' if holiday_items else "<p>None on either side.</p>"
+    rules_html = "".join(f'<p><b>{esc(rule_tag(r))}: {esc(r["title"])}.</b> {esc(r["body"])} ({cited(r, source_links(r))})</p>' for r in ahead) or "<p>None due.</p>"
+    sponsor = sponsor_for(TODAY)
+    sponsor_html = (f'<p style="border:1px dashed #b9b4a3;padding:10px 12px;border-radius:8px"><b>Sponsor: {esc(sponsor["name"])}.</b> {esc(sponsor["line"])} '
+                    f'<a href="{esc(sponsor["url"])}" style="color:#0b5a3c">{esc(sponsor["link_text"])}</a></p>') if sponsor else ""
+    h2 = "font-size:18px;margin:26px 0 8px"
+    body = f"""<div style="font:16px/1.55 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#14201b;max-width:600px;margin:0 auto">
+<p style="color:#55615b;font-size:13px;margin:0">{SITE_NAME}, issue {ctx['number']}, {fmt_long(TODAY)}</p>
+<h1 style="font-size:24px;line-height:1.2;margin:6px 0 10px">{weekend_name(g)}, {span(g['first'], g['last'])}</h1>
+<p style="font-size:17px"><b>To JB:</b> {direction_words(g['to_jb'])}.<br><b>To Singapore:</b> {direction_words(g['to_sg'])}.</p>
+<table style="width:100%;border-collapse:collapse;font-size:15px"><tr><th style="text-align:left;font-size:12px;color:#55615b">Day</th><th style="text-align:left;font-size:12px;color:#55615b">To JB</th><th style="text-align:left;font-size:12px;color:#55615b">To SG</th></tr>{rows}</table>
+<p style="color:#55615b;font-size:13px">The level comes from the calendar and any official traffic advisory. It isn't a queue time. <a href="{SITE_URL}/#method" style="color:#0b5a3c">See the rule</a>.</p>
+{advice}
+<h2 style="{h2}">Holidays in the next four weeks</h2>{holidays_html}
+<h2 style="{h2}">Rule changes in the next four weeks</h2>{rules_html}
+{sponsor_html}
+<p><a href="{url}" style="display:inline-block;background:#0b5a3c;color:#ffffff;padding:11px 16px;border-radius:8px;text-decoration:none;font-weight:bold">Read the full issue with sources</a></p>
+<p style="color:#55615b;font-size:13px;border-top:1px solid #d8d4c7;padding-top:12px;margin-top:26px">You get this email because you confirmed this address at {SITE_HOST}. <a href="{UNSUBSCRIBE_PLACEHOLDER}" style="color:#0b5a3c">Unsubscribe in one click</a>.</p>
+</div>"""
+    lines = [f"{SITE_NAME}, issue {ctx['number']}, {fmt_long(TODAY)}", "",
+             f"{weekend_name(g)}, {span(g['first'], g['last'])}",
+             f"To JB: {direction_words(g['to_jb'])}.", f"To Singapore: {direction_words(g['to_sg'])}.", ""]
+    for r in g["rows"]:
+        lines.append(f"{fmt(r['date'])}: to JB {r['to_jb']}, to SG {r['to_sg']}. {'; '.join(r['why']) or 'An ordinary working day'}")
+    lines += ["", "The level comes from the calendar and any official traffic advisory. It isn't a queue time.", ""]
+    for a in ctx["advisories"]:
+        lines += [f"{a['title']}. {a['body']} ({source_text(a)}: {a['source']})", ""]
+    lines.append("Rule changes in the next four weeks:")
+    lines += [f"- {rule_tag(r)}: {r['title']}. {r['body']} ({cited(r, source_text(r))}: {r['source']})" for r in ahead] or ["- None due."]
+    lines += ["", f"Full issue with sources: {url}", "",
+              f"You get this email because you confirmed this address at {SITE_HOST}.", f"Unsubscribe in one click: {UNSUBSCRIBE_PLACEHOLDER}"]
+    return body, "\n".join(lines)
+
+
 def issue_markdown(ctx):
-    days, beyond, soon, later, fx = (ctx[k] for k in ("days", "beyond", "soon", "later", "fx"))
-    worst_txt, change_txt = headline(days, soon)
+    g, days, beyond, fx = ctx["glance"], ctx["days"], ctx["beyond"], ctx["fx"]
+    public, school, _ = ctx["holidays"]
+    ahead, recent, later = ctx["rules"]
     lines = [f"# {SITE_NAME}, issue {ctx['number']}, {fmt_long(TODAY)}", "",
-             f"**{worst_txt}.** **{change_txt}.**", "",
+             f"**{weekend_name(g)}, {span(g['first'], g['last'])}.** {answer_line(g)}", "",
              f"Read online: {SITE_URL}/issues/{TODAY.isoformat()}", "",
-             f"## Jam forecast, {fmt(days[0]['date'])} to {fmt(days[-1]['date'])}", "",
-             "| Date | What is on | To JB | To SG |", "|---|---|---|---|"]
+             "| Day | Why | To JB | To SG |", "|---|---|---|---|"]
+    for r in g["rows"]:
+        lines.append(f"| {fmt(r['date'])} | {'; '.join(r['why']) or 'An ordinary working day'} | {r['to_jb']} | {r['to_sg']} |")
+    for a in ctx["advisories"]:
+        lines += ["", f"**{a['title']}.** {a['body']} [{a['source_name']}]({a['source']})"]
+    lines += ["", "## Holidays in the next four weeks", ""]
+    for h in public:
+        lines.append(f"- **{fmt(h['date'])}:** {holiday_line(h)}")
+    for r in school:
+        lines.append(f"- **{r['label']}:** {school_words(r)} [{r['source_name']}]({r['source']})")
+    if not public and not school:
+        lines.append("None on either side.")
+    lines += ["", "## Rule changes in the next four weeks", ""]
+    lines += [f"- **{rule_tag(r)}: {r['title']}.** {r['body']} {md_source(r)}" for r in ahead] or ["None due."]
+    lines += ["", f"## Day by day, {span(days[0]['date'], days[-1]['date'])}", "",
+              "| Date | Why | To JB | To SG |", "|---|---|---|---|"]
     for f in days:
-        why = "; ".join(f["why"]) if f["why"] else "Normal working day"
-        lines.append(f"| {fmt(f['date'])} | {why} | {f['to_jb']} | {f['to_sg']} |")
-    lines += ["", "## The next big jams after that", ""]
-    if beyond:
-        for f in beyond:
-            d = "both directions" if f["to_jb"] == HIGH and f["to_sg"] == HIGH else ("to JB" if f["to_jb"] == HIGH else "to SG")
-            lines.append(f"- **{fmt(f['date'])}**, {d}: {'; '.join(f['why'])}")
-    else:
-        lines.append("No long-weekend jams in the next four months.")
-    lines += ["", "## Rules that bite", ""]
-    for r in soon + later:
-        tag = rule_tag(r)
-        lines.append(f"- **{tag}: {r['title']}.** {r['body']} [{r['source_name']}]({r['source']})")
-    lines += ["", "Standing rules:", ""]
+        lines.append(f"| {fmt(f['date'])} | {'; '.join(f['why']) or 'An ordinary working day'} | {f['to_jb']} | {f['to_sg']} |")
+    lines += ["", "## Days that reach High after that", ""]
+    for f in beyond:
+        d = "both directions" if f["to_jb"] == HIGH and f["to_sg"] == HIGH else ("to JB" if f["to_jb"] == HIGH else "to Singapore")
+        lines.append(f"- **{fmt(f['date'])}**, {d}: {'; '.join(f['why'])}")
+    if not beyond:
+        lines.append("None in the next four months.")
+    lines += ["", "## Other rules in force", ""]
+    for r in later + recent:
+        lines.append(f"- **{rule_tag(r)}: {r['title']}.** {r['body']} {md_source(r)}")
     for r in FACTS["standing_rules"]:
-        lines.append(f"- **{r['title']}.** {r['body']} [{r['source_name']}]({r['source']})")
+        lines.append(f"- **{r['title']}.** {r['body']} {md_source(r)}")
     lines += ["", "## The ringgit this week", "",
               f"S$1 = RM{fx['rate']:.4f} on {fx['date']}, {week_change(fx)}. {FX_RANGE_DAYS}-day range RM{fx['low']:.4f} to RM{fx['high']:.4f}.",
-              "", "## The checkpoints at build time", ""]
+              "", "## The checkpoints when this issue was built", ""]
     for c in ctx["cams"]:
         lines.append(f"![{c['name']}]({SITE_URL}/{ctx['folder_rel']}/{c['file']})")
-        lines.append(f"*{c['name']}*")
         lines.append("")
-    lines += ["## Sponsor", "", f"This slot is empty this week. One sponsor per issue, S${SPONSOR_PRICE_SGD}, two plain lines. {SPONSOR_URL}", "",
-              "---", f"Built by a script, every Sunday 6 pm SGT. Sources: data.gov.sg, ICA, MOE, KPM, frankfurter.dev. Code: {REPO_URL}"]
+    lines += ["---", f"Built by a script every Sunday at 6 pm Singapore time. The risk level is a calendar rule: {SITE_URL}/#method. Sponsor an issue: {SITE_URL}/sponsor"]
     return "\n".join(lines)
+
+
+def write_share_card(ctx, path):
+    """The picture WhatsApp and Telegram show beside a shared link."""
+    g = ctx["glance"]
+    green, white, pale, yellow = (11, 90, 60), (255, 255, 255), (220, 235, 227), (242, 194, 48)
+    chip = {HIGH: ((180, 35, 24), white), MEDIUM: (yellow, (59, 42, 0)), LOW: ((220, 239, 227), (11, 90, 60))}
+    img = Image.new("RGB", SHARE_CARD_SIZE, green)
+    draw = ImageDraw.Draw(img)
+    draw.rounded_rectangle((22, 22, SHARE_CARD_SIZE[0] - 22, SHARE_CARD_SIZE[1] - 22), radius=34, outline=white, width=6)
+    draw.rounded_rectangle((80, 86, 150, 98), radius=6, fill=yellow)
+    draw.text((80, 116), f"{SITE_NAME}: jam risk from the calendar", font=ImageFont.load_default(size=34), fill=pale)
+    draw.text((80, 168), f"{weekend_name(g)}, {span(g['first'], g['last'])}", font=ImageFont.load_default(size=58), fill=white)
+    y = 290
+    for route, w in (("To Johor Bahru", g["to_jb"]), ("To Singapore", g["to_sg"])):
+        draw.text((80, y + 6), route, font=ImageFont.load_default(size=44), fill=white)
+        fill, ink = chip[w["level"]]
+        label_font = ImageFont.load_default(size=40)
+        width = draw.textlength(w["level"], font=label_font)
+        draw.rounded_rectangle((470, y, 470 + width + 56, y + 66), radius=33, fill=fill, outline=white, width=3)
+        draw.text((498, y + 10), w["level"], font=label_font, fill=ink)
+        days = "every day shown" if w["level"] == LOW else ", ".join(d.strftime("%a %-d") for d in w["days"])
+        draw.text((470 + width + 84, y + 12), days, font=ImageFont.load_default(size=38), fill=pale)
+        y += 108
+    draw.text((80, 540), f"Not a queue time. Holidays and rule changes with sources at {SITE_HOST}", font=ImageFont.load_default(size=26), fill=pale)
+    img.save(path, "PNG", optimize=True)
+
+
+# ---------- other pages ----------
+
+def js_limits():
+    """The numbers in lib/limits.js, so pages quote what the API enforces."""
+    text = (ROOT / "lib" / "limits.js").read_text()
+    return {name: int(value) for name, value in re.findall(r"^export const (\w+) = (\d+);", text, re.M)}
+
+
+def counted_figures(manifest, readers):
+    """Figures for the sponsor page. Each one is counted from this site's own
+    records at build time. A count that is missing or zero is left out."""
+    figures = []
+    if manifest:
+        first = dt.date.fromisoformat(min(m["date"] for m in manifest))
+        figures.append((f"{len(manifest):,}", "issues published", f"since {first.strftime('%-d %b %Y')}, counted from the archive on {fmt(TODAY)} {TODAY.year}"))
+    if readers and readers["confirmed"] > 0:
+        figures.append((f"{readers['confirmed']:,}", "confirmed email readers",
+                        f"each one clicked a link to confirm, counted on {fmt_iso(readers['counted'])}"))
+    return figures
+
+
+def render_payment_slot():
+    if not SPONSOR_PAYMENT_URL:
+        return ""
+    return f'<p><a class="btn" href="{esc(SPONSOR_PAYMENT_URL)}" rel="noopener">Pay for a booked slot</a></p>'
+
+
+def write_sponsor_page(manifest, readers):
+    figures = counted_figures(manifest, readers)
+    tiles = "".join(f'<div class="figure"><b>{number}</b><span>{esc(label)}</span><small>{esc(note)}</small></div>' for number, label, note in figures)
+    numbers = f"""<h2>The numbers we can stand behind</h2>
+<div class="figures">{tiles}</div>
+<p class="small muted">We count these ourselves at each build. We don't track opens or clicks, so we have no open rate to quote and won't estimate one.</p>""" if figures else ""
+    limits = js_limits()
+    body = f"""<div class="read">
+<p class="kicker">For sponsors</p>
+<h1>Sponsor one issue of {SITE_NAME}</h1>
+<p class="lead">{SITE_NAME} tells people who cross between Johor Bahru and Singapore what the coming weekend looks like: the calendar-based jam risk, holidays on both sides and rule changes, each with its source. One sponsor appears in each Sunday issue.</p>
+{numbers}
+<h2>What you get</h2>
+<ul class="facts">
+<li><span class="when">One slot, one sponsor</span><span class="what">Your name, two plain lines and one link, in that Sunday's email and on that issue's page for good. Nobody else is in the issue.</span></li>
+<li><span class="when">S${SPONSOR_PRICE_SGD} an issue</span><span class="what">A flat price. You pay only after we agree the date and the wording.</span></li>
+<li><span class="when">Clearly labelled</span><span class="what">The slot is marked "Sponsor" and sits apart from the facts. A script builds every issue from dated sources, and a sponsor can't change what an issue says.</span></li>
+<li><span class="when">No tracking</span><span class="what">Your link is a plain link. We add no pixels and no redirect, so add your own campaign tag if you want to count visits.</span></li>
+</ul>
+<h2>What the slot looks like</h2>
+<div class="slot"><span class="tag">Sponsor</span><p><b>Your business name.</b> Two plain lines about what you offer people who cross the Causeway. <a href="#enquire">Your link</a></p></div>
+<p class="small muted">Layout sample only.</p>
+{render_payment_slot()}
+<section class="card" id="enquire" aria-labelledby="enquire-h" style="margin-top:28px">
+<h2 id="enquire-h">Ask about a date</h2>
+<p class="sub">Your message goes straight to the owner's inbox by email. The site doesn't store it and nothing you write here is public.</p>
+<form class="stack" id="contactform" method="post" action="/api/contact">
+<input type="hidden" name="topic" value="sponsor">
+<div><label for="c-name">Your name</label><input id="c-name" name="name" autocomplete="name" maxlength="{limits['MAX_NAME_CHARS']}"></div>
+<div><label for="c-org">Business</label><input id="c-org" name="organisation" autocomplete="organization" maxlength="{limits['MAX_NAME_CHARS']}"></div>
+<div><label for="c-email">Email address for the reply</label><input type="email" id="c-email" name="email" required autocomplete="email" inputmode="email" maxlength="{limits['MAX_EMAIL_CHARS']}"></div>
+<div><label for="c-message">Which Sunday, and what you'd like to say</label><textarea id="c-message" name="message" required maxlength="{limits['MAX_MESSAGE_CHARS']}"></textarea></div>
+<div><button type="submit">Send enquiry</button></div>
+</form>
+<p class="msg" id="contactmsg" role="status" aria-live="polite"></p>
+</section>
+</div>"""
+    (PUBLIC / "sponsor.html").write_text(page(
+        f"Sponsor {SITE_NAME}: one plain-text slot per Sunday issue", body,
+        f"One sponsor per issue of {SITE_NAME}, the Sunday briefing for people who cross between Johor Bahru and Singapore. S${SPONSOR_PRICE_SGD}, plain text, no tracking.",
+        "/sponsor"))
+
+
+def write_privacy_page():
+    limits = js_limits()
+    body = f"""<div class="read">
+<p class="kicker">Privacy</p>
+<h1>What {SITE_NAME} stores about you</h1>
+<p class="lead">Short version: your email address if you sign up, and nothing else that names you. This page lists every record the site's code writes. Last revised {fmt(TODAY)} {TODAY.year}.</p>
+
+<h2>If you only read the site</h2>
+<p>The pages set no cookies and load no analytics, adverts, fonts or scripts from anyone else. The camera photos are copies saved on this site, so your browser doesn't contact LTA. Our hosting provider keeps its own short-term access logs, which include IP addresses, as every web host does. We don't copy or analyse them.</p>
+
+<h2>If you sign up for the email</h2>
+<ul class="facts">
+<li><span class="when">When you ask to sign up</span><span class="what">We save your email address and the time you asked, then email you a link. The link works for {limits['CONFIRM_LINK_HOURS']} hours.</span></li>
+<li><span class="when">When you confirm</span><span class="what">We add the time you confirmed. That record of address, time asked and time confirmed is all we hold about a reader.</span></li>
+<li><span class="when">If you never confirm</span><span class="what">You get no further email, and the weekly clean-up deletes your address once it's {limits['PENDING_KEEP_DAYS']} days old. The clean-up runs once a week with the Sunday send, so an unconfirmed address can stay for up to {limits['PENDING_KEEP_DAYS'] + DAYS_BETWEEN_CLEAN_UPS} days after your latest request. Asking again restarts that count.</span></li>
+<li><span class="when">When you unsubscribe</span><span class="what">Your record is deleted at once. Every issue has a one-click unsubscribe link in its footer and in the header your mail app reads.</span></li>
+</ul>
+<p>Each address is one private file in our hosting provider's file storage. An email delivery provider sends the messages, so it handles your address to deliver them and keeps its own delivery records for a time under its own rules. Unsubscribing deletes our record and doesn't reach those. Each Sunday a scheduled job on our code host reads the list to send the issue and keeps no copy. We don't sell or rent the list, nobody else gets it, and sponsors never see it.</p>
+<p>The first version of this site saved an address as soon as it was typed in, before the confirmation step existed. We send those addresses nothing. They stay in storage until we email each one a single request to confirm, and from then on the rules above apply: no confirmation, no more email, and the address is deleted.</p>
+
+<h2>What we keep to stop abuse</h2>
+<p>The sign-up form counts attempts so nobody can use it to flood an inbox. For each connection we keep a counter under a scrambled code made from the IP address, for {limits['SIGNUP_IP_WINDOW_MINUTES']} minutes of counting. For each email address we keep a counter under a scrambled code made from the address, for {limits['MAIL_PER_ADDRESS_WINDOW_HOURS']} hours of counting, which caps the emails one address can get at {limits['MAIL_PER_ADDRESS_MAX']} a day. The owner's own pages count wrong owner keys per connection for {limits['OWNER_FAIL_WINDOW_MINUTES']} minutes in the same way. The counters hold a start time and a number. We never store the IP address itself, and the weekly clean-up deletes counters older than {limits['RATE_KEEP_DAYS']} days, so a counter can stay for up to {limits['RATE_KEEP_DAYS'] + DAYS_BETWEEN_CLEAN_UPS} days.</p>
+
+<h2>What the emails contain</h2>
+<p>The same issue you can read on the site. We add no tracking pixels and don't rewrite links, so we can't tell whether you opened an email or what you clicked.</p>
+
+<h2>The contact form</h2>
+<p>A message sent through the <a href="/sponsor#enquire">contact form</a> is emailed to the owner with your address as the reply address. The site doesn't store it. The form counts attempts per connection for {limits['CONTACT_IP_WINDOW_MINUTES']} minutes the same way sign-up does.</p>
+
+<h2>Your choices</h2>
+<p>Unsubscribe with the link in any issue and your record is gone. To ask what we hold or to have something corrected or deleted, use the <a href="/sponsor#enquire">contact form</a> and say it's a privacy request.</p>
+</div>"""
+    (PUBLIC / "privacy.html").write_text(page(
+        f"Privacy: what {SITE_NAME} stores about you", body,
+        f"{SITE_NAME} stores an email address only if you sign up, with the time you asked and the time you confirmed. No cookies, no analytics, no tracking in emails.",
+        "/privacy"))
+
+
+OWNER_SCRIPT = """
+(function(){
+  var f=document.getElementById('ownerform'),out=document.getElementById('ownerout');
+  f.addEventListener('submit',function(e){
+    e.preventDefault();
+    out.textContent='Counting...';
+    fetch('/api/stats',{headers:{authorization:'Bearer '+f.key.value}})
+      .then(function(r){return r.json().then(function(j){return [r.status,j]})})
+      .then(function(x){
+        if(x[0]===429){out.textContent='Too many wrong keys from this connection. Wait BLOCK_MINUTES minutes, then try again.';return}
+        if(x[0]!==200){out.textContent=x[0]===403?'That key was refused.':'The counter is not switched on yet.';return}
+        var j=x[1];
+        out.innerHTML='';
+        [[j.confirmed,'confirmed readers'],[j.waiting_to_confirm,'waiting to confirm'],[j.legacy_unconfirmed,'old sign-ups never asked to confirm']].forEach(function(p){
+          var d=document.createElement('div');d.className='figure';
+          var b=document.createElement('b');b.textContent=p[0];var s=document.createElement('span');s.textContent=p[1];
+          d.appendChild(b);d.appendChild(s);out.appendChild(d);
+        });
+        var t=document.createElement('p');t.className='small muted';t.textContent='Counted '+new Date(j.counted_at).toLocaleString();out.appendChild(t);
+      }).catch(function(){out.textContent='We could not reach the server.'});
+  });
+})();
+"""
+
+
+def write_owner_page():
+    body = f"""<div class="read">
+<p class="kicker">Owner</p>
+<h1>Confirmed sign-ups</h1>
+<p class="lead">Paste the owner key to count the list. The key goes to this site only, in a request header, and this page doesn't save it.</p>
+<form class="sub" id="ownerform">
+<div><label for="key">Owner key</label><input type="password" id="key" name="key" required autocomplete="off"></div>
+<button type="submit">Count</button>
+</form>
+<div class="figures" id="ownerout" role="status" aria-live="polite"></div>
+</div>
+<script>{OWNER_SCRIPT.replace("BLOCK_MINUTES", str(js_limits()["OWNER_FAIL_WINDOW_MINUTES"]))}</script>"""
+    (PUBLIC / "owner.html").write_text(page(f"Owner counter | {SITE_NAME}", body, "Counts confirmed sign-ups for the owner.", "/owner", index=False))
 
 
 # ---------- site assembly ----------
@@ -526,92 +1335,106 @@ def write_feed(manifest):
         items.append(f"""<item><title>{esc(m['title'])}</title><link>{SITE_URL}/issues/{m['date']}</link><guid>{SITE_URL}/issues/{m['date']}</guid>
 <pubDate>{dt.datetime.fromisoformat(m['date']).strftime('%a, %d %b %Y 18:00:00 +0800')}</pubDate><description>{esc(m['summary'])}</description></item>""")
     (PUBLIC / "feed.xml").write_text(f"""<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0"><channel><title>{SITE_NAME}</title><link>{SITE_URL}</link><description>The fortnight ahead on the Johor to Singapore Causeway: jam forecast, rule changes, ringgit rate. Every Sunday.</description>
+<rss version="2.0"><channel><title>{SITE_NAME}</title><link>{SITE_URL}</link><description>The coming weekend on the Johor to Singapore Causeway: calendar-based jam risk, holidays on both sides and rule changes, each with its source. Every Sunday.</description>
 {''.join(items)}</channel></rss>""")
 
 
-def write_index(manifest, latest_html, cam_count):
-    rec = FACTS["records"]["single_day"]
+def write_sitemap(manifest):
+    urls = [f"{SITE_URL}/", f"{SITE_URL}/sponsor", f"{SITE_URL}/privacy"] + [f"{SITE_URL}/issues/{m['date']}" for m in manifest]
+    body = "".join(f"<url><loc>{u}</loc></url>" for u in urls)
+    (PUBLIC / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{body}</urlset>\n')
+    (PUBLIC / "robots.txt").write_text(f"User-agent: *\nDisallow: /api/\nDisallow: /owner\n\nSitemap: {SITE_URL}/sitemap.xml\n")
+
+
+def retire_legacy_links():
+    """Issues published before the sponsor page pointed sponsors at a public
+    GitHub issue. Their pages are never rebuilt, so repoint that one link."""
+    for path in ISSUES.glob("*.html"):
+        text = path.read_text()
+        if LEGACY_SPONSOR_URL in text:
+            path.write_text(text.replace(LEGACY_SPONSOR_URL, "/sponsor"))
+
+
+def article_ld(title, description, path):
+    return {"@context": "https://schema.org", "@type": "Article", "headline": title, "description": description,
+            "datePublished": f"{TODAY.isoformat()}T18:00:00+08:00", "mainEntityOfPage": SITE_URL + path,
+            "author": {"@type": "Organization", "name": SITE_NAME}, "publisher": {"@type": "Organization", "name": SITE_NAME}}
+
+
+def write_index(manifest, ctx, sections, description, image):
+    g = ctx["glance"]
     archive = "".join(f'<li><a href="/issues/{m["date"]}">{esc(m["title"])}</a><br><span class="small muted">{esc(m["summary"])}</span></li>' for m in manifest)
     body = f"""
-<h1>The fortnight ahead on the Causeway, every Sunday evening.</h1>
-<p class="lead">A 14-day jam forecast for Woodlands and Tuas, every rule change with the date it bites, and what the ringgit is doing. Built from government data by a script that runs on Sunday at 6 pm, so it never forgets a long weekend.</p>
-<div class="stats">
-<div class="stat"><b>{rec['count']:,}</b><span>crossings in one day, {dt.date.fromisoformat(rec['date']).strftime('%-d %b %Y')}, the ICA record</span></div>
-<div class="stat"><b>2 countries</b><span>public holiday and school calendars, both sides, merged</span></div>
-<div class="stat"><b>{cam_count} cameras</b><span>Woodlands and Tuas approaches, captured each issue</span></div>
+<h1>Should you cross the Causeway this weekend?</h1>
+<p class="lead">The jam risk for Woodlands and Tuas from the calendar, the holidays on both sides and the rule changes coming, each with its source and the date we checked it.</p>
+<div id="latest">
+{sections}
 </div>
-<div class="box" id="subscribe">
-<b>Get it by email every Sunday</b>
-<p class="small muted" style="margin:4px 0 10px">One email a week, no tracking, unsubscribe by replying "stop".</p>
-<form class="sub" id="subform"><input type="email" name="email" placeholder="you@example.com" required autocomplete="email"><button type="submit">Subscribe</button></form>
-<p class="small" id="submsg" style="margin:8px 0 0">Or follow the <a href="/feed.xml">RSS feed</a> or <a href="{REPO_URL}">watch the GitHub repo</a> to get each issue as it lands.</p>
-</div>
-
-<section id="latest">
-{latest_html}
-</section>
-
+<div class="read">
 <h2 id="archive">Archive</h2>
 <ul class="archive">{archive}</ul>
-
-<h2 id="method">How the forecast works</h2>
-<p>Each day in the window gets a score for each direction. Friday evening and Saturday morning add two points towards Johor, Sunday evening adds two points back to Singapore. The eve of a public holiday on either side adds two points towards Johor, and the last day of a break adds two points back. The day before a school holiday starts, and the day it ends, add two points in the matching direction, and every day inside a school holiday adds one point both ways. Three points is High, two is Medium.</p>
-<p>The calendars behind it: Singapore public holidays and Malaysian national plus Johor holidays from the public Google holiday calendars, topped up with the holidays and replacement days those calendars miss, MOE school terms for 2026 and 2027, and the KPM Group B calendars for 2026 and 2027 that Johor follows, festive school closures included. The ICA record figures come from its media releases. All of it is in <a href="{REPO_URL}/blob/main/data/facts.json">one dated file</a>; if a date is wrong, fix it there and the next issue is right.</p>
-
-<h2 id="sponsor">Sponsor an issue</h2>
-{render_sponsor()}
-<script>
-(function(){{
-  var f=document.getElementById('subform'),m=document.getElementById('submsg');
-  f.addEventListener('submit',function(e){{
-    e.preventDefault();
-    var email=f.email.value.trim();
-    m.textContent='Saving...';
-    fetch('/api/subscribe',{{method:'POST',headers:{{'content-type':'application/json'}},body:JSON.stringify({{email:email}})}})
-      .then(function(r){{return r.json().then(function(j){{return [r.status,j]}})}})
-      .then(function(x){{
-        var s=x[0],j=x[1];
-        if(s===200){{m.textContent='Done. The next issue lands on Sunday evening.';f.reset();return}}
-        if(s===503){{m.innerHTML='Email signup is not switched on yet. Use the <a href="/feed.xml">RSS feed</a> for now.';return}}
-        m.textContent='That email did not go through. Check it and try again.';
-      }}).catch(function(){{m.textContent='Could not reach the server. Try again in a minute.'}});
-  }});
-}})();
-</script>
+{render_method()}
+</div>
 """
-    (PUBLIC / "index.html").write_text(page(f"{SITE_NAME}: the fortnight ahead on the JB to Singapore Causeway", body,
-                                            "A 14-day jam forecast for Woodlands and Tuas, rule changes with dates, and the ringgit rate. Every Sunday, built from government data."))
+    title = f"Causeway jam risk this weekend, {short_span(g['first'], g['last'])} | {SITE_NAME}"
+    ld = {"@context": "https://schema.org", "@type": "WebSite", "name": SITE_NAME, "url": SITE_URL + "/", "description": description}
+    (PUBLIC / "index.html").write_text(page(title, body, description, "/", image=image, json_ld=ld))
+
+
+def build_site(live):
+    """Write every page from data already gathered. No network use here, so
+    tests can call it with made-up data."""
+    PUBLIC.mkdir(exist_ok=True)
+    ISSUES.mkdir(exist_ok=True)
+    EMAIL_OUT.mkdir(exist_ok=True)
+    manifest = [m for m in load_manifest() if m["date"] != TODAY.isoformat()]
+    number = len(manifest) + 1
+    sg_ph, my_ph, sources = live["holidays"]
+    days, beyond = forecast(sg_ph, my_ph)
+    folder_rel = f"issues/{TODAY.isoformat()}"
+    ctx = dict(number=number, days=days, beyond=beyond, glance=glance(sg_ph, my_ph), holidays=holidays_ahead(sg_ph, my_ph, sources),
+               advisories=advisories_now(), rules=rule_groups(), fx=live["fx"], cams=live["cams"], stamp=live["stamp"], folder_rel=folder_rel)
+    g = ctx["glance"]
+
+    (PUBLIC / folder_rel).mkdir(parents=True, exist_ok=True)
+    image = f"/{folder_rel}/share.png"
+    write_share_card(ctx, PUBLIC / folder_rel / "share.png")
+
+    sections = issue_sections(ctx)
+    summary = f"{weekend_name(g)}, {span(g['first'], g['last'])}. {answer_line(g)} {next_change_line(ctx['rules'][0])}"
+    subject = subject_line(g)
+    issue_path = f"/issues/{TODAY.isoformat()}"
+    issue_title = f"Causeway jam risk, {short_span(g['first'], g['last'])} {g['last'].year} | {SITE_NAME}"
+    issue_body = (f'<p class="kicker">Issue {number}, {fmt_long(TODAY)}</p><h1>Causeway jam risk, {short_span(g["first"], g["last"])}</h1>'
+                  f'{sections}<p><a href="/">Latest issue and archive</a></p>')
+    (ISSUES / f"{TODAY.isoformat()}.html").write_text(
+        page(issue_title, issue_body, summary, issue_path, image=image, json_ld=article_ld(issue_title, summary, issue_path)))
+    manifest.insert(0, {"date": TODAY.isoformat(), "title": f"Issue {number}, {fmt_long(TODAY)}", "summary": summary})
+    (ISSUES / "issues.json").write_text(json.dumps(manifest, indent=1))
+
+    email_html, email_text = render_email(ctx)
+    (EMAIL_OUT / "latest.html").write_text(email_html)
+    (EMAIL_OUT / "latest.txt").write_text(email_text)
+    (EMAIL_OUT / "latest.json").write_text(json.dumps({"date": TODAY.isoformat(), "subject": subject}))
+    (PUBLIC / "latest.md").write_text(issue_markdown(ctx))
+    (PUBLIC / "latest-title.txt").write_text(f"{SITE_NAME} {TODAY.isoformat()}: {subject}\n")
+
+    retire_legacy_links()
+    write_feed(manifest)
+    write_sitemap(manifest)
+    write_index(manifest, ctx, sections, summary, image)
+    write_sponsor_page(manifest, live.get("readers"))
+    write_privacy_page()
+    write_owner_page()
+    return number, summary
 
 
 def main():
-    PUBLIC.mkdir(exist_ok=True)
-    ISSUES.mkdir(exist_ok=True)
-    manifest = load_manifest()
-    manifest = [m for m in manifest if m["date"] != TODAY.isoformat()]
-    number = len(manifest) + 1
-
+    check_archive_is_current(load_manifest())
     stamp, cams = fetch_cameras()
-    folder_rel = f"issues/{TODAY.isoformat()}"
-    cams = save_camera_images(cams, PUBLIC / folder_rel)
-    sg_ph, my_ph = fetch_holidays()
-    fx = fetch_fx()
-    days, beyond = forecast(sg_ph, my_ph)
-    soon, later = rule_changes_in_play()
-
-    ctx = dict(number=number, days=days, beyond=beyond, soon=soon, later=later, fx=fx, cams=cams, stamp=stamp, folder_rel=folder_rel)
-    sections = issue_sections(ctx)
-    worst_txt, change_txt = headline(days, soon)
-    title = f"{SITE_NAME} {TODAY.isoformat()}: {worst_txt}"
-    summary = f"{worst_txt}. {change_txt}."
-
-    (ISSUES / f"{TODAY.isoformat()}.html").write_text(page(title, sections + f'<p><a href="/">All issues</a></p>', summary))
-    manifest.insert(0, {"date": TODAY.isoformat(), "title": f"Issue {number}, {fmt_long(TODAY)}", "summary": summary})
-    (ISSUES / "issues.json").write_text(json.dumps(manifest, indent=1))
-    (PUBLIC / "latest.md").write_text(issue_markdown(ctx))
-    (PUBLIC / "latest-title.txt").write_text(title + "\n")
-    write_feed(manifest)
-    write_index(manifest, sections, len(cams))
+    cams = save_camera_images(cams, PUBLIC / "issues" / TODAY.isoformat())
+    live = {"stamp": stamp, "cams": cams, "holidays": fetch_holidays(), "fx": fetch_fx(), "readers": fetch_reader_count()}
+    number, summary = build_site(live)
     print(f"built issue {number} for {TODAY}: {summary}")
 
 

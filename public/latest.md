@@ -1,19 +1,20 @@
-# Causeway Weekly, issue 14, Friday 25 December 2026
+# Causeway Weekly, issue 15, Sunday 27 December 2026
 
-**This weekend, Sat 26 to Sun 27 Dec.** To JB: High on Sat 26 Dec and Sun 27 Dec. To Singapore: High on Sat 26 Dec and Sun 27 Dec.
+**This long weekend, Thu 31 Dec to Sun 3 Jan.** To JB: High on Thu 31 Dec, Fri 1 Jan, Sat 2 Jan and Sun 3 Jan. To Singapore: High on Thu 31 Dec, Fri 1 Jan, Sat 2 Jan and Sun 3 Jan.
 
-Read online: https://causeway-weekly.vercel.app/issues/2026-12-25
+Read online: https://causeway-weekly.vercel.app/issues/2026-12-27
 
 | Day | Why | To JB | To SG |
 |---|---|---|---|
-| Sat 26 Dec | ICA expects heavy traffic; Saturday, first day of the weekend; Singapore school holidays; Johor school holidays | High | High |
-| Sun 27 Dec | ICA expects heavy traffic; Sunday, last day of the weekend; Singapore school holidays; Johor school holidays | High | High |
+| Thu 31 Dec | ICA expects heavy traffic; eve of New Year's Day in Singapore; Singapore school holidays; Johor school holidays | High | High |
+| Fri 1 Jan | ICA expects heavy traffic; Friday evening before the weekend; New Year's Day in Singapore; Singapore school holidays; Johor school holidays | High | High |
+| Sat 2 Jan | ICA expects heavy traffic; Saturday, first day of the weekend; Singapore school holidays; Johor school holidays | High | High |
+| Sun 3 Jan | ICA expects heavy traffic; Sunday, last day of the weekend; Singapore school holidays end; Johor school holidays end | High | High |
 
 **ICA expects continuous heavy traffic at Woodlands and Tuas.** ICA's advisory covers Thursday 24 December 2026 to Monday 4 January 2027, because Christmas and New Year fall inside the year-end school holidays. For scale, ICA counted more than 3.8 million crossings from 20 to 26 November, a peak of more than 574,000 on 20 November, and waits of up to three hours for cars at peak hours. [ICA advisory, 18 Dec 2026](https://www.ica.gov.sg/about-ica/news-and-publications/media-room/continuous-heavy-traffic-expected-at-land-checkpoints-over-the-upcoming-festive-holidays)
 
 ## Holidays in the next four weeks
 
-- **Fri 25 Dec:** Christmas Day in Singapore and Johor
 - **Fri 1 Jan:** New Year's Day in Singapore. A normal working day in Johor. Malaysia's 2027 list makes 1 January a holiday in other states only.
 - **Fri 22 Jan:** Thaipusam in Johor
 - **Singapore year-end school holidays:** until Sun 3 Jan [MOE school terms for 2026](https://www.moe.gov.sg/news/press-releases/20250730-school-terms-and-holidays-for-2026)
@@ -27,12 +28,10 @@ Read online: https://causeway-weekly.vercel.app/issues/2026-12-25
 - **From Friday 1 January 2027: Malaysian taxis pay S$15 a trip into Singapore.** From 1 January 2027, the permit for a Malaysia-registered taxi entering Singapore changes from S$2 a month to S$15 a trip. Expect cross-border fares to rise. [LTA, 25 Jun 2026](https://www.lta.gov.sg/content/ltagov/en/newsroom/2026/6/news-releases/update-for-malaysia-registered-taxis-entering-singapore.html)
 - **From Monday 4 January 2027: Singapore cars with unpaid JPJ summonses can't leave Malaysia.** JPJ's director-general said on 11 December 2026 that from 4 January 2027 Malaysia's Road Transport Department will bar Singapore-registered vehicles with unpaid JPJ summonses from leaving through the Sultan Iskandar Building or the Sultan Abu Bakar Complex until the summonses are paid, Bernama reported. He said JPJ will stop vehicles for checks around Johor, away from the two checkpoints, and will flag unpaid summonses through Malaysia's VEP system when a car enters. Pay in the MyJPJ app, at a JPJ counter or at a JPJ mobile unit. Reported by [Bernama, 11 Dec 2026](https://www.bernama.com/en/news.php?id=2646802)
 
-## Day by day, Sat 26 Dec to Fri 8 Jan
+## Day by day, Mon 28 Dec to Sun 10 Jan
 
 | Date | Why | To JB | To SG |
 |---|---|---|---|
-| Sat 26 Dec | ICA expects heavy traffic; Saturday, first day of the weekend; Singapore school holidays; Johor school holidays | High | High |
-| Sun 27 Dec | ICA expects heavy traffic; Sunday, last day of the weekend; Singapore school holidays; Johor school holidays | High | High |
 | Mon 28 Dec | ICA expects heavy traffic; Singapore school holidays; Johor school holidays | High | High |
 | Tue 29 Dec | ICA expects heavy traffic; Singapore school holidays; Johor school holidays | High | High |
 | Wed 30 Dec | ICA expects heavy traffic; Singapore school holidays; Johor school holidays | High | High |
@@ -45,6 +44,8 @@ Read online: https://causeway-weekly.vercel.app/issues/2026-12-25
 | Wed 6 Jan | An ordinary working day | Low | Low |
 | Thu 7 Jan | An ordinary working day | Low | Low |
 | Fri 8 Jan | Friday evening before the weekend | Medium | Low |
+| Sat 9 Jan | Saturday, first day of the weekend | Medium | Low |
+| Sun 10 Jan | Sunday, last day of the weekend | Low | Medium |
 
 ## Days that reach High after that
 
@@ -71,21 +72,21 @@ Read online: https://causeway-weekly.vercel.app/issues/2026-12-25
 
 ## The ringgit this week
 
-S$1 = RM3.2015 on 2026-12-24, 0.4% weaker against the ringgit than a week ago. 30-day range RM3.1883 to RM3.2306.
+S$1 = RM3.2015 on 2026-12-24, 0.4% weaker against the ringgit than a week ago. 30-day range RM3.1937 to RM3.2306.
 
 ## The checkpoints when this issue was built
 
-![Woodlands Causeway, towards Johor](https://causeway-weekly.vercel.app/issues/2026-12-25/cam-2701.jpg)
+![Woodlands Causeway, towards Johor](https://causeway-weekly.vercel.app/issues/2026-12-27/cam-2701.jpg)
 
-![Woodlands Checkpoint, towards BKE](https://causeway-weekly.vercel.app/issues/2026-12-25/cam-2702.jpg)
+![Woodlands Checkpoint, towards BKE](https://causeway-weekly.vercel.app/issues/2026-12-27/cam-2702.jpg)
 
-![Woodlands Flyover, towards the checkpoint](https://causeway-weekly.vercel.app/issues/2026-12-25/cam-2704.jpg)
+![Woodlands Flyover, towards the checkpoint](https://causeway-weekly.vercel.app/issues/2026-12-27/cam-2704.jpg)
 
-![Second Link at Tuas](https://causeway-weekly.vercel.app/issues/2026-12-25/cam-4703.jpg)
+![Second Link at Tuas](https://causeway-weekly.vercel.app/issues/2026-12-27/cam-4703.jpg)
 
-![Tuas Checkpoint](https://causeway-weekly.vercel.app/issues/2026-12-25/cam-4713.jpg)
+![Tuas Checkpoint](https://causeway-weekly.vercel.app/issues/2026-12-27/cam-4713.jpg)
 
-![AYE after Tuas West Road, towards the checkpoint](https://causeway-weekly.vercel.app/issues/2026-12-25/cam-4712.jpg)
+![AYE after Tuas West Road, towards the checkpoint](https://causeway-weekly.vercel.app/issues/2026-12-27/cam-4712.jpg)
 
 ---
 Built by a script every Sunday at 6 pm Singapore time. The risk level is a calendar rule: https://causeway-weekly.vercel.app/#method. Sponsor an issue: https://causeway-weekly.vercel.app/sponsor
